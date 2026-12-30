@@ -66,11 +66,16 @@
 
     <div class="header-actions">
       <button type="button" id="headerMoodToggle" class="mood-toggle-btn" data-toggle-mood aria-label="Переключить режим День / Ночь" aria-pressed="false" title="Переключить режим День / Ночь">
-        <span class="mood-toggle-btn__icon" aria-hidden="true">☾</span>
+        <span class="mood-toggle-btn__icon" aria-hidden="true">
+          <svg class="mood-icon mood-icon--moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="mood-icon mood-icon--sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </span>
         <span class="mood-toggle-btn__label">Ночь</span>
       </button>
-      <button type="button" class="btn-ghost" data-open-atelier="calculator">Рассчитать бюджет</button>
-      <button type="button" class="btn-primary" data-open-atelier="brief">Начать проект</button>
+      <div class="header-cta-group">
+        <button type="button" class="btn-ghost" data-open-atelier="calculator">Рассчитать бюджет</button>
+        <button type="button" class="btn-primary" data-open-atelier="brief">Начать проект</button>
+      </div>
       <button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Открыть меню" aria-expanded="false">
         <span></span><span></span>
       </button>
@@ -89,7 +94,10 @@
     </nav>
     <div class="mobile-nav-drawer__actions">
       <button type="button" class="mood-toggle-btn mood-toggle-btn--mobile" data-toggle-mood aria-label="Переключить режим День / Ночь" aria-pressed="false">
-        <span class="mood-toggle-btn__icon" aria-hidden="true">☾</span>
+        <span class="mood-toggle-btn__icon" aria-hidden="true">
+          <svg class="mood-icon mood-icon--moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="mood-icon mood-icon--sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </span>
         <span class="mood-toggle-btn__label">Режим: Ночь</span>
       </button>
       <button type="button" class="btn-ghost" data-open-atelier="calculator">Рассчитать бюджет</button>
@@ -122,10 +130,6 @@
       <div class="hero__content">
         <div class="hero__top-meta">
           <span class="eyebrow">Студия частных интерьеров · Нальчик, КБР / СКФО</span>
-          <div class="hero__lighting-switch" role="group" aria-label="Сценарий освещения">
-            <button type="button" class="light-btn is-active" data-set-mood="evening" aria-pressed="true">Вечер</button>
-            <button type="button" class="light-btn" data-set-mood="day" aria-pressed="false">День</button>
-          </div>
         </div>
 
         <div class="hero__headline-wrap">
@@ -448,7 +452,7 @@
               <img src="assets/renders/render_04.jpg" alt="Малышева Карина — кухня-столовая" data-swiper-parallax="18%" loading="lazy">
               <div class="gallery-slide__scrim"></div>
             </div>
-            <div class="gallery-slide__caption">
+            <div class="gallery-slide__caption" data-swiper-parallax="-64" data-swiper-parallax-opacity="0.35">
               <span class="gallery-slide__num">01 · Кухня-столовая</span>
               <h3>Малышева Карина</h3>
               <p>Обеденная группа и архитектурный свет — прямой заказ с фабрик Китая −25–35%.</p>
@@ -461,7 +465,7 @@
               <img src="assets/renders/render_05.jpg" alt="Карданова Ася — спальня" data-swiper-parallax="18%" loading="lazy">
               <div class="gallery-slide__scrim"></div>
             </div>
-            <div class="gallery-slide__caption">
+            <div class="gallery-slide__caption" data-swiper-parallax="-64" data-swiper-parallax-opacity="0.35">
               <span class="gallery-slide__num">02 · Спальня</span>
               <h3>Карданова Ася</h3>
               <p>Мягкое изголовье, бра и текстиль — контроль оттенка и фактуры на фабрике.</p>
@@ -474,7 +478,7 @@
               <img src="assets/renders/render_06.jpg" alt="Бетал и Наташа — ванная" data-swiper-parallax="18%" loading="lazy">
               <div class="gallery-slide__scrim"></div>
             </div>
-            <div class="gallery-slide__caption">
+            <div class="gallery-slide__caption" data-swiper-parallax="-64" data-swiper-parallax-opacity="0.35">
               <span class="gallery-slide__num">03 · Ванная</span>
               <h3>Бетал и Наташа</h3>
               <p>Натуральный камень, встроенная сантехника и сценарная подсветка зеркал.</p>
@@ -487,7 +491,7 @@
               <img src="assets/renders/render_08.jpg" alt="Гаунова Ф. — кухня" data-swiper-parallax="18%" loading="lazy">
               <div class="gallery-slide__scrim"></div>
             </div>
-            <div class="gallery-slide__caption">
+            <div class="gallery-slide__caption" data-swiper-parallax="-64" data-swiper-parallax-opacity="0.35">
               <span class="gallery-slide__num">04 · Кухня</span>
               <h3>Гаунова Ф.</h3>
               <p>Остров и скрытые пеналы из Альбома мебели А4. Фурнитура и свет −25–35%.</p>
@@ -500,7 +504,7 @@
               <img src="assets/renders/render_09.jpg" alt="Buona Fortuna — столовая" data-swiper-parallax="18%" loading="lazy">
               <div class="gallery-slide__scrim"></div>
             </div>
-            <div class="gallery-slide__caption">
+            <div class="gallery-slide__caption" data-swiper-parallax="-64" data-swiper-parallax-opacity="0.35">
               <span class="gallery-slide__num">05 · Столовая</span>
               <h3>ЖК Buona Fortuna</h3>
               <p>Скульптурные стулья и подвесная люстра напрямую с производств Фошаня.</p>
@@ -513,7 +517,7 @@
               <img src="assets/renders/render_10.jpg" alt="Ауля — гостиная" data-swiper-parallax="18%" loading="lazy">
               <div class="gallery-slide__scrim"></div>
             </div>
-            <div class="gallery-slide__caption">
+            <div class="gallery-slide__caption" data-swiper-parallax="-64" data-swiper-parallax-opacity="0.35">
               <span class="gallery-slide__num">06 · Гостиная</span>
               <h3>Ауля</h3>
               <p>Светлая тактильная база и акцентная мягкая группа с фабрик Китая.</p>
@@ -526,7 +530,7 @@
               <img src="assets/renders/render_11.jpg" alt="Гаунова Ф. — спальня" data-swiper-parallax="18%" loading="lazy">
               <div class="gallery-slide__scrim"></div>
             </div>
-            <div class="gallery-slide__caption">
+            <div class="gallery-slide__caption" data-swiper-parallax="-64" data-swiper-parallax-opacity="0.35">
               <span class="gallery-slide__num">07 · Спальня</span>
               <h3>Гаунова Ф.</h3>
               <p>Прикроватные тумбы и камерный свет — экономия 25–35% на комплектации.</p>
@@ -539,7 +543,7 @@
               <img src="assets/renders/render_14.jpg" alt="Мачраил Афаунов — библиотека" data-swiper-parallax="18%" loading="lazy">
               <div class="gallery-slide__scrim"></div>
             </div>
-            <div class="gallery-slide__caption">
+            <div class="gallery-slide__caption" data-swiper-parallax="-64" data-swiper-parallax-opacity="0.35">
               <span class="gallery-slide__num">08 · Библиотека</span>
               <h3>Мачраил Афаунов</h3>
               <p>Корпусные стеллажи до потолка по рабочим чертежам и Альбому А4.</p>
@@ -547,6 +551,7 @@
             </div>
           </div>
         </div>
+        <div class="swiper-pagination gallery-pagination" aria-label="Навигация по слайдам галереи"></div>
       </div>
     </section>
 
@@ -672,6 +677,14 @@
 
   <!-- Архитектурное уведомление (тост) -->
   <div id="chaziToast" class="chazi-toast" role="status" aria-live="polite"></div>
+
+  <!-- Кастомный архитектурный курсор F2 ★ (только hover:hover / pointer:fine) -->
+  <div id="chaziCursor" class="chazi-cursor" aria-hidden="true">
+    <div class="chazi-cursor__dot"></div>
+    <div class="chazi-cursor__ring">
+      <span class="chazi-cursor__label"></span>
+    </div>
+  </div>
 
   <!-- Строгий порядок подключения локальных скриптов (без CORS по file:///) -->
   <script src="vendor/gsap.min.js"></script>

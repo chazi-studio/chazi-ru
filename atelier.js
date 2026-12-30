@@ -1,13 +1,15 @@
 /* ==========================================================================
-   CHAZI Studio — V3 Full-Bleed Edge-to-Edge Atelier & Case Modal (F2 ★)
+   CHAZI Studio — V3.2 Full-Bleed Atelier & Kelly Wearstler Case Monograph (F2 ★)
    Integration contract:
    - Mounts into #atelierOverlayRoot and #caseModalRoot (auto-created if absent)
    - Exports window.ChaziV3Atelier = { open, close, openCase, closeCase }
+   - Alias window.ChaziAtelier = window.ChaziV3Atelier
    - Delegates clicks on [data-open-atelier] and [data-open-case]
    - Supports #brief URL hash and hashchange
    - Calls window.ChaziV3Motion?.playCurtainTransition() on open
    - Strictly exports sourceVariant: "F2" (schema chazi.brief.v1)
    - Writes window.__lastExportedBrief BEFORE downloading Blob
+   - Zero private client 3D-tour URLs and zero file:/// paths
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -32,11 +34,14 @@
     '<rect x="75" y="21" width="4" height="58" fill="currentColor"/>' +
     '</svg>';
 
-  /* Detailed F2 Case Library (real renders, zero private client VR links) */
+  var CASE_ORDER = ['case-betal', 'case-buona', 'case-gaunova', 'case-afaunov'];
+
+  /* Detailed F2 Editorial Case Monograph Library (real renders_01..15, zero private VR links) */
   var CASE_DATA = {
     'case-betal': {
       id: 'case-betal',
       code: 'OBJ · 01',
+      year: '2026',
       title: 'Дом Бетал и Наташа',
       location: 'г. Нальчик, КБР',
       areaM2: 340,
@@ -45,14 +50,26 @@
       budgetTier: 'premium',
       budgetTierLabel: 'Премиум',
       duration: '14 месяцев',
-      summary:
-        'Приватная семейная резиденция с двусветной гостиной, натуральным сланцем, ореховым шпоном и выверенной архитектурной подсветкой. Все корпусные изделия, кухня и мягкая группа проектировались под прямое производство с фабриками Китая — с жёстким контролем чертежей и образцов.',
-      palette: ['#0D1013', '#2E3B46', '#B68B60', '#EAE6DF'],
+      essayHeading: 'Тишина камня и <em>тёплый вечерний свет</em>',
+      essay: [
+        'Приватная семейная резиденция с двусветной гостиной, натуральным сланцем, ореховым шпоном и выверенной архитектурной подсветкой. Пространство задумано как спокойное убежище с чётким разделением парадного и личного контуров.',
+        'Все корпусные изделия, кухня, шпонированные панели и мягкая группа проектировались под прямое производство с фабриками Китая — с предварительной проверкой выкрасов, узлов примыкания и чертежей до отправки в работу.'
+      ],
+      quote: '«Роскошь этого дома не в декоре, а в точности пропорций, тактильности камня и мягком свете 2700K после заката.»',
+      quoteAuthor: 'Архитектурная концепция · CHAZI',
+      diptychNote: 'Вертикальный ракурс раскрывает ритм шпонированных поверхностей и скрытой линейной подсветки, которая формирует мягкую глубину даже при выключенном верхнем свете.',
+      palette: [
+        { hex: '#0D1013', name: 'Глубокий графит' },
+        { hex: '#2E3B46', name: 'Архитектурный сланец' },
+        { hex: '#B68B60', name: 'Тёплый орех' },
+        { hex: '#EAE6DF', name: 'Известняк и штукатурка' }
+      ],
       renders: [
         { file: 'render_02.jpg', caption: 'Гостиная · вечерний сценарий света 2700K' },
         { file: 'render_06.jpg', caption: 'Столовая зона · натуральный орех и камень' },
         { file: 'render_07.jpg', caption: 'Приватное пространство · геометрия объёмов' },
-        { file: 'render_13.jpg', caption: 'Деталировка материалов и фактур' }
+        { file: 'render_13.jpg', caption: 'Деталировка материалов и фактур' },
+        { file: 'render_15.jpg', caption: 'Панорамный разворот · баланс света и тени' }
       ],
       chinaNote:
         'Прямой заказ корпусной и мягкой мебели, света и части сантехники через партнёров студии в Китае (Фошань) снижает бюджет комплектации на 25–35% без компромисса по уровню камня и столярки.'
@@ -60,6 +77,7 @@
     'case-buona': {
       id: 'case-buona',
       code: 'OBJ · 02',
+      year: '2026',
       title: 'ЖК Buona Fortuna',
       location: 'г. Нальчик, КБР',
       areaM2: 215,
@@ -68,12 +86,26 @@
       budgetTier: 'business',
       budgetTierLabel: 'Бизнес',
       duration: '9 месяцев',
-      summary:
-        'Спокойная архитектурная квартира со свободной планировкой: единая кухня-гостиная, скрытые двери в потолок, мастер-блок с гардеробной и тёплый сценарий света. Проект полностью укомплектован по Альбому мебели А4 — без «угадайте по картинке» на стройке.',
-      palette: ['#EAE6DF', '#B68B60', '#4A5156', '#161C22'],
+      essayHeading: 'Свободный объём и <em>ясная геометрия</em>',
+      essay: [
+        'Спокойная архитектурная квартира со свободной планировкой: единая кухня-гостиная, скрытые двери в потолок, мастер-блок с гардеробной и тёплый сценарий света для жизни семьи.',
+        'Проект полностью укомплектован по Альбому мебели А4 и рабочим чертежам — строители и фабрики получили точные спецификации по каждой детали без «угадайте по картинке» на объекте.'
+      ],
+      quote: '«Когда каждая линия выверена в миллиметрах, пространство дышит свободно и не требует лишних акцентов.»',
+      quoteAuthor: 'Куратор проекта · CHAZI',
+      diptychNote: 'Матовая фактура камня и спокойный ореховый шпон связывают кухню-гостиную и приватный блок в единый непрерывный сценарий.',
+      palette: [
+        { hex: '#EAE6DF', name: 'Светлый бетон' },
+        { hex: '#B68B60', name: 'Орех натуральный' },
+        { hex: '#4A5156', name: 'Дымчатый сланец' },
+        { hex: '#161C22', name: 'Графит антрацит' }
+      ],
       renders: [
         { file: 'render_01.jpg', caption: 'Основное пространство кухни-гостиной' },
-        { file: 'render_09.jpg', caption: 'Мастер-зона · спокойная тёплая палитра' }
+        { file: 'render_09.jpg', caption: 'Мастер-зона · спокойная тёплая палитра' },
+        { file: 'render_05.jpg', caption: 'Гостиная · тактильные нейтральные фактуры' },
+        { file: 'render_13.jpg', caption: 'Деталировка столярки и камня' },
+        { file: 'render_15.jpg', caption: 'Вечерний сценарий освещения 2700K' }
       ],
       chinaNote:
         'За счёт прямых поставок света, мягкой мебели и обеденной группы экономия по объекту перекрывает стоимость дизайн-проекта более чем в 2,5 раза.'
@@ -81,6 +113,7 @@
     'case-gaunova': {
       id: 'case-gaunova',
       code: 'OBJ · 03',
+      year: '2025',
       title: 'Резиденция Гаунова Ф.',
       location: 'г. Нальчик, КБР',
       areaM2: 185,
@@ -89,13 +122,26 @@
       budgetTier: 'business',
       budgetTierLabel: 'Бизнес',
       duration: '8 месяцев',
-      summary:
-        'Сдержанный современный интерьер с акцентом на тактильность поверхностей: матовая штукатурка, тонированный дуб, скрытая линейная подсветка и продуманные системы хранения до потолка. Каждый узел примыкания выдан в рабочих чертежах.',
-      palette: ['#D8D1C7', '#9F7A54', '#2E3B46', '#0D1013'],
+      essayHeading: 'Тактильный минимализм и <em>чистые примыкания</em>',
+      essay: [
+        'Сдержанный современный интерьер с акцентом на тактильность поверхностей: матовая штукатурка, тонированный дуб, скрытая линейная подсветка и продуманные системы хранения до потолка.',
+        'Каждый узел примыкания выдан в рабочих чертежах, а все декоративные светильники и встроенная мебель прошли предварительную сверку образцов до запуска в производство.'
+      ],
+      quote: '«Тихая архитектура держится на нюансах: тень в теневом шве, температура света и матовость натурального дерева.»',
+      quoteAuthor: 'Архитектурная концепция · CHAZI',
+      diptychNote: 'Камерная палитра известняка и тёплого дуба создаёт мягкий обволакивающий свет в приватной части квартиры.',
+      palette: [
+        { hex: '#D8D1C7', name: 'Песчаник матовый' },
+        { hex: '#9F7A54', name: 'Тонированный дуб' },
+        { hex: '#2E3B46', name: 'Серый сланец' },
+        { hex: '#0D1013', name: 'Угольный акцент' }
+      ],
       renders: [
         { file: 'render_03.jpg', caption: 'Общественная зона · баланс света и пропорций' },
         { file: 'render_08.jpg', caption: 'Камерная спальня · природные текстуры' },
-        { file: 'render_11.jpg', caption: 'Вспомогательные зоны и хранение' }
+        { file: 'render_11.jpg', caption: 'Вспомогательные зоны и встроенное хранение' },
+        { file: 'render_04.jpg', caption: 'Материалы и линии примыканий' },
+        { file: 'render_10.jpg', caption: 'Приватный контур · тихая палитра камня' }
       ],
       chinaNote:
         'Позиции декоративного света и встроенной мебели прошли предварительную проверку чертежей и выкрасов до отправки с фабрик, что обеспечило точность попадания в 3D-визуализацию.'
@@ -103,6 +149,7 @@
     'case-afaunov': {
       id: 'case-afaunov',
       code: 'OBJ · 04',
+      year: '2026',
       title: 'Мачраил Афаунов',
       location: 'г. Нальчик, КБР',
       areaM2: 240,
@@ -111,13 +158,26 @@
       budgetTier: 'premium',
       budgetTierLabel: 'Премиум',
       duration: '11 месяцев',
-      summary:
-        'Выразительная частная резиденция, где глубокий графит и сланец сочетаются с тёплым орехом и мягким рассеянным светом. Пространство выстроено как тихая галерея для семьи и приёма гостей, с чётким разделением приватного и парадного контуров.',
-      palette: ['#141A20', '#2E3B46', '#C19A6B', '#F0ECE6'],
+      essayHeading: 'Галерея фактур: <em>сланец и орех</em>',
+      essay: [
+        'Выразительная частная резиденция, где глубокий графит и сланец сочетаются с тёплым орехом и мягким рассеянным светом. Пространство выстроено как тихая галерея для семьи и приёма гостей.',
+        'Чёткое зонирование приватного и парадного контуров позволяет дому оставаться камерным в будни и масштабно раскрываться во время семейных встреч.'
+      ],
+      quote: '«Контраст холодного сланца и живого дерева формирует характер дома без единого случайного предмета.»',
+      quoteAuthor: 'Архитектурная концепция · CHAZI',
+      diptychNote: 'Нестандартная столярка и авторские светильники выполнены по индивидуальным чертежам студии с полным сопровождением поставки.',
+      palette: [
+        { hex: '#141A20', name: 'Глубокий сланец' },
+        { hex: '#2E3B46', name: 'Дымчатая сталь' },
+        { hex: '#C19A6B', name: 'Орех и латунь' },
+        { hex: '#F0ECE6', name: 'Тёплый известняк' }
+      ],
       renders: [
         { file: 'render_12.jpg', caption: 'Парадная зона · контраст сланца и ореха' },
         { file: 'render_14.jpg', caption: 'Детальный ракурс · архитектурный свет' },
-        { file: 'render_10.jpg', caption: 'Приватный блок · тихая палитра камня' }
+        { file: 'render_10.jpg', caption: 'Приватный блок · тихая палитра камня' },
+        { file: 'render_07.jpg', caption: 'Геометрия объёмов и тёплый шпон' },
+        { file: 'render_06.jpg', caption: 'Обеденная композиция и натуральный орех' }
       ],
       chinaNote:
         'Прямое взаимодействие с производственными партнёрами в Китае позволило реализовать нестандартную столярку и авторские светильники в рамках планового бюджета класса Премиум.'
@@ -190,12 +250,14 @@
   var isCaseOpen = false;
   var currentCaseId = null;
   var currentRenderIdx = 0;
+  var isLightboxOpen = false;
   var mounted = false;
 
   var overlayRoot = null;
   var caseRoot = null;
   var overlayEl = null;
   var caseEl = null;
+  var lightboxEl = null;
 
   /* Helpers */
   function escapeHtml(str) {
@@ -279,9 +341,7 @@
         global.ChaziV3Motion.playCurtainTransition(onMidpoint);
         return;
       }
-    } catch (e) {
-      // Never block opening overlay on motion error
-    }
+    } catch (_) {}
     if (typeof onMidpoint === 'function') onMidpoint();
   }
 
@@ -439,15 +499,21 @@
 
       '          <div class="at-controls">' +
 
-      /* Area */
+      /* Area with custom transparent architectural steppers (− / +) */
       '            <div class="at-field-group">' +
       '              <div class="at-label-row">' +
       '                <label class="at-label" for="atCalcAreaInput">Площадь объекта</label>' +
       '                <span class="at-label-hint">Базовый фокус от 100 м²</span>' +
       '              </div>' +
       '              <div class="at-area-display">' +
-      '                <input type="number" id="atCalcAreaInput" class="at-area-input" min="20" max="1500" step="1" value="215" inputmode="numeric">' +
-      '                <span class="at-area-unit">м²</span>' +
+      '                <div class="at-area-value-wrap">' +
+      '                  <input type="number" id="atCalcAreaInput" class="at-area-input" min="20" max="1500" step="1" value="215" inputmode="numeric">' +
+      '                  <span class="at-area-unit">м²</span>' +
+      '                </div>' +
+      '                <div class="at-area-stepper" role="group" aria-label="Шаг изменения площади">' +
+      '                  <button type="button" id="atAreaDec" class="at-stepper-btn" aria-label="Уменьшить площадь на 5 м²">−</button>' +
+      '                  <button type="button" id="atAreaInc" class="at-stepper-btn" aria-label="Увеличить площадь на 5 м²">+</button>' +
+      '                </div>' +
       '              </div>' +
       '              <input type="range" id="atCalcAreaRange" class="at-range" min="40" max="600" step="5" value="215" aria-label="Ползунок площади">' +
       '              <div class="at-range-ticks"><span>40 м²</span><span>100 м²</span><span>215 м²</span><span>400 м²</span><span>600 м²</span></div>' +
@@ -871,18 +937,34 @@
 
   function buildCaseModalHTML() {
     return (
-      '<div class="at-case-modal" role="dialog" aria-modal="true" aria-label="Детали проекта Chazi" data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch>' +
-      '  <header class="at-header">' +
-      '    <div class="at-brand">' +
+      '<div class="at-case-modal" role="dialog" aria-modal="true" aria-label="Монография проекта Chazi" data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch>' +
+      '  <header class="kw-header">' +
+      '    <button type="button" class="at-brand" data-at-close-case style="background:none;border:0;padding:0;cursor:pointer;">' +
              MONOGRAM_SVG +
       '      <span class="at-brand-text">' +
-      '        <span class="at-brand-name" id="atCaseHeaderTitle">ПРОЕКТ CHAZI</span>' +
+      '        <span class="at-brand-name">CHAZI</span>' +
       '        <span class="at-brand-sub" id="atCaseHeaderCode">OBJ · 00</span>' +
       '      </span>' +
+      '    </button>' +
+      '    <span class="kw-header-center" id="atCaseHeaderTitle">ПРОЕКТ CHAZI</span>' +
+      '    <div class="kw-header-actions">' +
+      '      <button type="button" class="kw-back-btn" data-at-close-case>Все проекты</button>' +
+      '      <button type="button" class="at-close-btn" data-at-close-case aria-label="Закрыть проект">✕</button>' +
       '    </div>' +
-      '    <button type="button" class="at-close-btn" data-at-close-case aria-label="Закрыть проект">✕</button>' +
       '  </header>' +
       '  <div class="at-case-scroll" id="atCaseScrollBody" data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch></div>' +
+      '  <div class="kw-lightbox" id="kwLightbox" role="dialog" aria-modal="true" aria-label="Просмотр фотографии">' +
+      '    <div class="kw-lb-top">' +
+      '      <span id="kwLbCounter">01 / 05</span>' +
+      '      <button type="button" class="kw-lb-close" id="kwLbClose" aria-label="Закрыть просмотр">✕</button>' +
+      '    </div>' +
+      '    <div class="kw-lb-stage">' +
+      '      <button type="button" class="kw-lb-nav kw-lb-nav--prev" id="kwLbPrev" aria-label="Предыдущее фото">‹</button>' +
+      '      <img id="kwLbImg" class="kw-lb-img" src="" alt="">' +
+      '      <button type="button" class="kw-lb-nav kw-lb-nav--next" id="kwLbNext" aria-label="Следующее фото">›</button>' +
+      '    </div>' +
+      '    <div class="kw-lb-caption" id="kwLbCaption"></div>' +
+      '  </div>' +
       '</div>'
     );
   }
@@ -1321,7 +1403,7 @@
         'success'
       );
       notifyToast('Бриф сформирован: ' + filename);
-    } catch (err) {
+    } catch (_) {
       showFeedback('Файл сформирован, но автоскачивание заблокировано — используйте «Скопировать JSON».', 'error');
       notifyToast('Используйте кнопку «Скопировать JSON»');
     }
@@ -1342,30 +1424,47 @@
   }
 
   /* ========================================================================
-     FULL-BLEED CASE MODAL RENDER
+     LIGHTBOX (CLEAN FULLSCREEN GALLERY VIEWER)
      ======================================================================== */
 
-  function selectCaseRender(caseItem, idx) {
-    if (!caseEl || !caseItem || !caseItem.renders.length) return;
+  function openLightbox(caseItem, idx) {
+    if (!lightboxEl || !caseItem || !caseItem.renders.length) return;
+    currentCaseId = caseItem.id;
+    isLightboxOpen = true;
+    updateLightboxSlide(caseItem, idx);
+    lightboxEl.classList.add('is-open');
+  }
+
+  function updateLightboxSlide(caseItem, idx) {
+    if (!lightboxEl || !caseItem || !caseItem.renders.length) return;
     var total = caseItem.renders.length;
     currentRenderIdx = ((idx % total) + total) % total;
     var r = caseItem.renders[currentRenderIdx];
-
-    var img = caseEl.querySelector('#atCaseHeroImg');
-    var cap = caseEl.querySelector('#atCaseHeroCaption');
-    var counter = caseEl.querySelector('#atCaseHeroIndex');
+    var img = lightboxEl.querySelector('#kwLbImg');
+    var cap = lightboxEl.querySelector('#kwLbCaption');
+    var counter = lightboxEl.querySelector('#kwLbCounter');
     if (img) {
       img.src = RENDERS_BASE + r.file;
       img.alt = caseItem.title + ' — ' + r.caption;
     }
     if (cap) cap.textContent = r.caption;
     if (counter) {
-      counter.textContent =
-        String(currentRenderIdx + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+      counter.textContent = String(currentRenderIdx + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
     }
-    caseEl.querySelectorAll('[data-case-render-idx]').forEach(function (t) {
-      t.classList.toggle('is-active', Number(t.getAttribute('data-case-render-idx')) === currentRenderIdx);
-    });
+  }
+
+  function closeLightbox() {
+    if (!lightboxEl) return;
+    isLightboxOpen = false;
+    lightboxEl.classList.remove('is-open');
+  }
+
+  /* ========================================================================
+     KELLY WEARSTLER EDITORIAL CASE MONOGRAPH RENDER
+     ======================================================================== */
+
+  function pad2(n) {
+    return String(n).padStart(2, '0');
   }
 
   function renderCaseContent(caseItem) {
@@ -1386,23 +1485,46 @@
       chinaProcurement: true
     });
     var payback = est.dpPaybackRatio > 0 ? est.dpPaybackRatio.toFixed(1) : '2.5';
-    var firstRender = caseItem.renders[0];
+    var renders = caseItem.renders;
+    var r0 = renders[0];
+    var r1 = renders[1] || r0;
+    var r2 = renders[2] || r0;
+    var r3 = renders[3] || r1;
+    var r4 = renders[4] || r0;
 
-    var thumbsHtml = caseItem.renders
-      .map(function (r, idx) {
+    var essayHtml = caseItem.essay
+      .map(function (p) { return '<p>' + escapeHtml(p) + '</p>'; })
+      .join('');
+
+    var paletteHtml = caseItem.palette
+      .map(function (sw) {
         return (
-          '<button type="button" class="at-case-thumb' +
-          (idx === 0 ? ' is-active' : '') +
-          '" data-case-render-idx="' + idx + '" aria-label="Показать рендер ' + (idx + 1) + '">' +
-          '<img src="' + escapeHtml(RENDERS_BASE + r.file) + '" alt="' + escapeHtml(caseItem.title + ' — ' + r.caption) + '" loading="lazy">' +
-          '</button>'
+          '<div class="kw-swatch-item">' +
+          '  <span class="kw-swatch-box" style="background:' + escapeHtml(sw.hex) + '"></span>' +
+          '  <div class="kw-swatch-meta">' +
+          '    <span class="kw-swatch-name">' + escapeHtml(sw.name) + '</span>' +
+          '    <span class="kw-swatch-hex">' + escapeHtml(sw.hex) + '</span>' +
+          '  </div>' +
+          '</div>'
         );
       })
       .join('');
 
-    var swatchesHtml = caseItem.palette
-      .map(function (hex) {
-        return '<span class="at-swatch" style="background:' + escapeHtml(hex) + '" title="' + escapeHtml(hex) + '"></span>';
+    var otherIds = CASE_ORDER.filter(function (id) { return id !== caseItem.id; });
+    var nextCardsHtml = otherIds
+      .map(function (id) {
+        var other = CASE_DATA[id];
+        if (!other) return '';
+        var thumb = other.renders[0];
+        return (
+          '<button type="button" class="kw-next-card" data-kw-switch-case="' + escapeHtml(other.id) + '">' +
+          '  <div class="kw-next-thumb">' +
+          '    <img src="' + escapeHtml(RENDERS_BASE + thumb.file) + '" alt="' + escapeHtml(other.title) + '" loading="lazy">' +
+          '  </div>' +
+          '  <span class="kw-next-meta">' + escapeHtml(other.code + ' · ' + other.areaM2 + ' м² · ' + other.year) + '</span>' +
+          '  <span class="kw-next-name">' + escapeHtml(other.title) + '</span>' +
+          '</button>'
+        );
       })
       .join('');
 
@@ -1410,67 +1532,160 @@
     if (!scroller) return;
 
     scroller.innerHTML =
-      '<div class="at-case-hero-stage">' +
-      '  <img id="atCaseHeroImg" class="at-case-hero-img" src="' + escapeHtml(RENDERS_BASE + firstRender.file) + '" alt="' + escapeHtml(caseItem.title) + '">' +
-      '  <div class="at-case-hero-vignette"></div>' +
-      (caseItem.renders.length > 1
-        ? '<button type="button" class="at-case-arrow at-case-arrow--prev" data-case-nav="-1" aria-label="Предыдущий кадр">‹</button>' +
-          '<button type="button" class="at-case-arrow at-case-arrow--next" data-case-nav="1" aria-label="Следующий кадр">›</button>'
-        : '') +
-      '  <div class="at-case-hero-overlay">' +
+      /* 1. Full-bleed Opening Hero (100vw × 88vh) */
+      '<section class="kw-hero">' +
+      '  <button type="button" class="kw-hero-media" data-kw-lb-idx="0" aria-label="Открыть фотографию на весь экран">' +
+      '    <img class="kw-hero-img" src="' + escapeHtml(RENDERS_BASE + r0.file) + '" alt="' + escapeHtml(caseItem.title + ' — ' + r0.caption) + '">' +
+      '  </button>' +
+      '  <div class="kw-hero-scrim"></div>' +
+      '  <div class="kw-hero-top">' +
+      '    <span>' + escapeHtml(caseItem.location + ' · ' + caseItem.propertyTypeLabel) + '</span>' +
+      '    <span>' + escapeHtml(caseItem.year + ' · ' + fmtNum(caseItem.areaM2) + ' м²') + '</span>' +
+      '  </div>' +
+      '  <div class="kw-hero-bottom">' +
+      '    <h2 class="kw-hero-title">' + escapeHtml(caseItem.title) + '</h2>' +
+      '    <div class="kw-hero-caption">' +
+      '      <span>' + escapeHtml(r0.caption) + '</span>' +
+      '      <span class="kw-hero-scroll-hint">Листайте ↓</span>' +
+      '    </div>' +
+      '  </div>' +
+      '</section>' +
+
+      /* 2. Monograph Metadata Strip & Essay */
+      '<section class="kw-monograph">' +
+      '  <div class="kw-meta-strip">' +
+      '    <div class="kw-meta-cell"><span>Локация</span><strong>' + escapeHtml(caseItem.location) + '</strong></div>' +
+      '    <div class="kw-meta-cell"><span>Площадь</span><strong>' + fmtNum(caseItem.areaM2) + ' м²</strong></div>' +
+      '    <div class="kw-meta-cell"><span>Тип объекта</span><strong>' + escapeHtml(caseItem.propertyTypeLabel) + '</strong></div>' +
+      '    <div class="kw-meta-cell"><span>Класс</span><strong>' + escapeHtml(caseItem.budgetTierLabel) + '</strong></div>' +
+      '    <div class="kw-meta-cell"><span>Срок реализации</span><strong>' + escapeHtml(caseItem.duration) + '</strong></div>' +
+      '    <div class="kw-meta-cell kw-meta-cell--walnut"><span>Экономия Китай</span><strong>− ' + escapeHtml(fmtRub(est.chinaSavingsRub)) + '</strong></div>' +
+      '  </div>' +
+      '  <div class="kw-essay-grid">' +
       '    <div>' +
-      '      <div class="at-eyebrow">' + escapeHtml(caseItem.code + ' · ' + caseItem.location) + '</div>' +
-      '      <h2 class="at-case-hero-title">' + escapeHtml(caseItem.title) + '</h2>' +
+      '      <div class="kw-essay-kicker">' + escapeHtml(caseItem.code + ' · Монография проекта') + '</div>' +
+      '      <h3 class="kw-essay-sub">' + caseItem.essayHeading + '</h3>' +
       '    </div>' +
-      '    <div class="at-case-hero-caption">' +
-      '      <span id="atCaseHeroCaption">' + escapeHtml(firstRender.caption) + '</span>' +
-      '      <span id="atCaseHeroIndex">01 / ' + String(caseItem.renders.length).padStart(2, '0') + '</span>' +
+      '    <div class="kw-essay-body">' + essayHtml + '</div>' +
+      '  </div>' +
+      '</section>' +
+
+      /* 3. Asymmetric Magazine Gallery — Full-width Spread 1 */
+      '<figure class="kw-spread-full">' +
+      '  <button type="button" class="kw-media-btn" data-kw-lb-idx="1" aria-label="Открыть фото 02">' +
+      '    <img src="' + escapeHtml(RENDERS_BASE + r1.file) + '" alt="' + escapeHtml(caseItem.title + ' — ' + r1.caption) + '" loading="lazy">' +
+      '  </button>' +
+      '  <figcaption class="kw-figcap">' +
+      '    <span>' + escapeHtml(r1.caption) + '</span>' +
+      '    <span class="kw-figcap-num">' + pad2(2) + ' / ' + pad2(renders.length) + '</span>' +
+      '  </figcaption>' +
+      '</figure>' +
+
+      /* 4. Asymmetric Diptych 62% / 38% */
+      '<section class="kw-diptych">' +
+      '  <div class="kw-diptych-main">' +
+      '    <button type="button" class="kw-media-btn" data-kw-lb-idx="2" aria-label="Открыть фото 03">' +
+      '      <img src="' + escapeHtml(RENDERS_BASE + r2.file) + '" alt="' + escapeHtml(caseItem.title + ' — ' + r2.caption) + '" loading="lazy">' +
+      '    </button>' +
+      '    <div class="kw-figcap kw-figcap--flush">' +
+      '      <span>' + escapeHtml(r2.caption) + '</span>' +
+      '      <span class="kw-figcap-num">' + pad2(3) + ' / ' + pad2(renders.length) + '</span>' +
       '    </div>' +
       '  </div>' +
-      '</div>' +
-
-      '<div class="at-case-thumbs">' + thumbsHtml + '</div>' +
-
-      '<div class="at-case-detail-split">' +
-      '  <div class="at-case-detail-left">' +
-      '    <div class="at-case-specs">' +
-      '      <div class="at-case-spec"><span>Площадь</span><strong>' + fmtNum(caseItem.areaM2) + ' м²</strong></div>' +
-      '      <div class="at-case-spec"><span>Тип объекта</span><strong>' + escapeHtml(caseItem.propertyTypeLabel) + '</strong></div>' +
-      '      <div class="at-case-spec"><span>Класс</span><strong>' + escapeHtml(caseItem.budgetTierLabel) + '</strong></div>' +
-      '      <div class="at-case-spec"><span>Срок реализации</span><strong>' + escapeHtml(caseItem.duration) + '</strong></div>' +
+      '  <div class="kw-diptych-side">' +
+      '    <button type="button" class="kw-media-btn" data-kw-lb-idx="3" aria-label="Открыть фото 04">' +
+      '      <img src="' + escapeHtml(RENDERS_BASE + r3.file) + '" alt="' + escapeHtml(caseItem.title + ' — ' + r3.caption) + '" loading="lazy">' +
+      '    </button>' +
+      '    <div class="kw-figcap kw-figcap--flush">' +
+      '      <span>' + escapeHtml(r3.caption) + '</span>' +
+      '      <span class="kw-figcap-num">' + pad2(4) + ' / ' + pad2(renders.length) + '</span>' +
       '    </div>' +
-      '    <p class="at-case-task">' + escapeHtml(caseItem.summary) + '</p>' +
-      '    <div class="at-breakdown-title" style="margin-bottom:12px;">Палитра проекта</div>' +
-      '    <div class="at-case-palette">' + swatchesHtml + '</div>' +
+      '    <p class="kw-diptych-note">' + escapeHtml(caseItem.diptychNote) + '</p>' +
       '  </div>' +
+      '</section>' +
 
-      '  <div class="at-case-detail-right">' +
-      '    <div class="at-case-card">' +
-      '      <span class="at-case-card-kicker">Приватный 3D-тур 360°</span>' +
-      '      <h4 class="at-case-card-title">Погружение до начала ремонта</h4>' +
-      '      <p>Для каждого проекта мы создаём интерактивный 3D-тур 360°. Приватные ссылки туров клиентов защищены и <strong>не публикуются на сайте</strong> — демонстрация доступна на личной встрече в студии.</p>' +
+      /* 5. Editorial Quote + Tactile Palette Swatches */
+      '<section class="kw-quote-palette">' +
+      '  <blockquote class="kw-pullquote">' +
+           escapeHtml(caseItem.quote) +
+      '    <cite class="kw-pullquote-cite">' + escapeHtml(caseItem.quoteAuthor) + '</cite>' +
+      '  </blockquote>' +
+      '  <div>' +
+      '    <div class="kw-essay-kicker" style="margin-bottom:18px;">Тактильная палитра проекта</div>' +
+      '    <div class="kw-palette-grid">' + paletteHtml + '</div>' +
+      '  </div>' +
+      '</section>' +
+
+      /* 6. Second Full-width Spread */
+      '<figure class="kw-spread-full" style="padding-bottom:clamp(44px,7vh,88px);">' +
+      '  <button type="button" class="kw-media-btn" data-kw-lb-idx="4" aria-label="Открыть фото 05">' +
+      '    <img src="' + escapeHtml(RENDERS_BASE + r4.file) + '" alt="' + escapeHtml(caseItem.title + ' — ' + r4.caption) + '" loading="lazy">' +
+      '  </button>' +
+      '  <figcaption class="kw-figcap">' +
+      '    <span>' + escapeHtml(r4.caption) + '</span>' +
+      '    <span class="kw-figcap-num">' + pad2(5) + ' / ' + pad2(renders.length) + '</span>' +
+      '  </figcaption>' +
+      '</figure>' +
+
+      /* 7. Architectural Private 3D-Tour 360° & China Savings (−25–35%) */
+      '<section class="kw-services-split">' +
+      '  <div class="kw-service-panel kw-service-panel--tour">' +
+      '    <div>' +
+      '      <div class="kw-essay-kicker">Приватный 3D-тур 360°</div>' +
+      '      <h4 class="kw-service-title">Погружение до начала ремонта</h4>' +
+      '      <p class="kw-service-text">Для каждого проекта мы создаём интерактивный 3D-тур 360°. Приватные ссылки туров клиентов защищены и <strong>не публикуются на сайте</strong> — демонстрация доступна на личной встрече в студии в Нальчике.</p>' +
       '    </div>' +
-      '    <div class="at-case-card at-case-card--china">' +
-      '      <span class="at-case-card-kicker">Экономия через Китай · −25–35%</span>' +
-      '      <h4 class="at-case-card-title">' + escapeHtml(fmtRub(est.chinaSavingsRub)) + ' · ' + escapeHtml(payback) + '× цены ДП</h4>' +
-      '      <p>' + escapeHtml(caseItem.chinaNote) + '</p>' +
+      '    <span class="at-label-hint">Доступ по запросу · защита приватности клиентов</span>' +
+      '  </div>' +
+      '  <div class="kw-service-panel kw-service-panel--china">' +
+      '    <div>' +
+      '      <div class="kw-essay-kicker">Прямые поставки · Китай −25–35%</div>' +
+      '      <div class="kw-china-big">' + escapeHtml(fmtRub(est.chinaSavingsRub)) + '</div>' +
+      '      <p class="kw-service-text" style="margin-bottom:24px;">Экономия перекрывает стоимость дизайн-проекта в <strong>' + escapeHtml(payback) + '× раза</strong>. ' + escapeHtml(caseItem.chinaNote) + '</p>' +
       '    </div>' +
       '    <button type="button" class="at-btn-primary" id="atCaseDiscussBtn">Обсудить похожий проект → открыть бриф</button>' +
       '  </div>' +
-      '</div>';
+      '</section>' +
 
-    scroller.querySelectorAll('[data-case-render-idx]').forEach(function (thumb) {
-      thumb.addEventListener('click', function () {
-        selectCaseRender(caseItem, Number(thumb.getAttribute('data-case-render-idx')) || 0);
-      });
-    });
+      /* 8. Bottom Cross-Navigation «Другие проекты» (like Lupine / Second Act) */
+      '<section class="kw-next-projects">' +
+      '  <div class="kw-next-head">' +
+      '    <div>' +
+      '      <div class="kw-essay-kicker" style="margin-bottom:8px;">Архив студии</div>' +
+      '      <h3 class="kw-next-title">Другие проекты</h3>' +
+      '    </div>' +
+      '    <button type="button" class="kw-back-btn" data-at-close-case>Ко всем разделам</button>' +
+      '  </div>' +
+      '  <div class="kw-next-grid">' + nextCardsHtml + '</div>' +
+      '</section>';
 
-    scroller.querySelectorAll('[data-case-nav]').forEach(function (btn) {
+    /* Bind Lightbox triggers */
+    scroller.querySelectorAll('[data-kw-lb-idx]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        selectCaseRender(caseItem, currentRenderIdx + (Number(btn.getAttribute('data-case-nav')) || 1));
+        var idx = Number(btn.getAttribute('data-kw-lb-idx')) || 0;
+        openLightbox(caseItem, idx);
       });
     });
 
+    /* Bind Cross-Navigation to other projects */
+    scroller.querySelectorAll('[data-kw-switch-case]').forEach(function (card) {
+      card.addEventListener('click', function () {
+        var nextId = card.getAttribute('data-kw-switch-case');
+        var nextItem = CASE_DATA[nextId];
+        if (!nextItem) return;
+        closeLightbox();
+        currentCaseId = nextId;
+        renderCaseContent(nextItem);
+        scroller.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    /* Bind Close buttons inside new markup */
+    scroller.querySelectorAll('[data-at-close-case]').forEach(function (btn) {
+      btn.addEventListener('click', closeCase);
+    });
+
+    /* Bind Discuss similar project -> Brief */
     var discussBtn = scroller.querySelector('#atCaseDiscussBtn');
     if (discussBtn) {
       discussBtn.addEventListener('click', function () {
@@ -1549,6 +1764,7 @@
       closeAtelier();
     }
     function showCaseNow() {
+      closeLightbox();
       currentCaseId = caseId;
       renderCaseContent(item);
       isCaseOpen = true;
@@ -1564,6 +1780,7 @@
 
   function closeCase() {
     if (!caseEl) return;
+    closeLightbox();
     isCaseOpen = false;
     currentCaseId = null;
     caseEl.classList.remove('is-open');
@@ -1583,6 +1800,7 @@
 
     overlayEl = overlayRoot.querySelector('.at-overlay');
     caseEl = caseRoot.querySelector('.at-case-modal');
+    lightboxEl = caseRoot.querySelector('#kwLightbox');
 
     /* Tab switching */
     overlayEl.querySelectorAll('[data-at-tab]').forEach(function (btn) {
@@ -1604,7 +1822,30 @@
       el.addEventListener('click', closeCase);
     });
 
-    /* Brief 5-block sidebar navigation — scroll #atBriefScrollPane directly */
+    /* Lightbox controls */
+    if (lightboxEl) {
+      var lbClose = lightboxEl.querySelector('#kwLbClose');
+      var lbPrev = lightboxEl.querySelector('#kwLbPrev');
+      var lbNext = lightboxEl.querySelector('#kwLbNext');
+      if (lbClose) lbClose.addEventListener('click', closeLightbox);
+      if (lbPrev) {
+        lbPrev.addEventListener('click', function () {
+          var item = CASE_DATA[currentCaseId];
+          if (item) updateLightboxSlide(item, currentRenderIdx - 1);
+        });
+      }
+      if (lbNext) {
+        lbNext.addEventListener('click', function () {
+          var item = CASE_DATA[currentCaseId];
+          if (item) updateLightboxSlide(item, currentRenderIdx + 1);
+        });
+      }
+      lightboxEl.addEventListener('click', function (ev) {
+        if (ev.target === lightboxEl) closeLightbox();
+      });
+    }
+
+    /* Brief 5-block sidebar navigation */
     var briefScrollPane = overlayEl.querySelector('#atBriefScrollPane');
     var briefPanel = overlayEl.querySelector('.at-panel[data-at-panel="brief"]');
     var stepButtons = overlayEl.querySelectorAll('[data-brief-jump]');
@@ -1660,9 +1901,20 @@
       copyJsonBtn.addEventListener('click', handleCopyJson);
     }
 
-    /* Calculator controls */
+    /* Calculator area controls + architectural − / + steppers (step 5 m²) */
     var areaInput = overlayEl.querySelector('#atCalcAreaInput');
     var areaRange = overlayEl.querySelector('#atCalcAreaRange');
+    var areaDec = overlayEl.querySelector('#atAreaDec');
+    var areaInc = overlayEl.querySelector('#atAreaInc');
+
+    function setArea(nextVal) {
+      var clamped = Math.max(20, Math.min(2000, Math.round(Number(nextVal) || 215)));
+      calcState.areaM2 = clamped;
+      if (areaInput) areaInput.value = clamped;
+      if (areaRange) areaRange.value = Math.min(600, Math.max(40, clamped));
+      updateCalculatorUI();
+    }
+
     if (areaInput) {
       areaInput.addEventListener('input', function () {
         var v = Number(areaInput.value);
@@ -1674,9 +1926,17 @@
     }
     if (areaRange) {
       areaRange.addEventListener('input', function () {
-        calcState.areaM2 = Number(areaRange.value) || 215;
-        if (areaInput) areaInput.value = calcState.areaM2;
-        updateCalculatorUI();
+        setArea(Number(areaRange.value) || 215);
+      });
+    }
+    if (areaDec) {
+      areaDec.addEventListener('click', function () {
+        setArea(calcState.areaM2 - 5);
+      });
+    }
+    if (areaInc) {
+      areaInc.addEventListener('click', function () {
+        setArea(calcState.areaM2 + 5);
       });
     }
 
@@ -1768,6 +2028,22 @@
     });
 
     document.addEventListener('keydown', function (ev) {
+      if (isLightboxOpen) {
+        var item = CASE_DATA[currentCaseId];
+        if (ev.key === 'Escape') {
+          closeLightbox();
+          return;
+        }
+        if (ev.key === 'ArrowLeft' && item) {
+          updateLightboxSlide(item, currentRenderIdx - 1);
+          return;
+        }
+        if (ev.key === 'ArrowRight' && item) {
+          updateLightboxSlide(item, currentRenderIdx + 1);
+          return;
+        }
+      }
+
       if (ev.key === 'Enter' || ev.key === ' ') {
         var active = document.activeElement;
         if (active && active.classList && active.classList.contains('condition-row') && active.hasAttribute('data-open-atelier')) {
@@ -1795,13 +2071,15 @@
     }
   }
 
-  /* Expose public API */
-  global.ChaziV3Atelier = {
+  /* Expose public API + alias */
+  var api = {
     open: openAtelier,
     close: closeAtelier,
     openCase: openCase,
     closeCase: closeCase
   };
+  global.ChaziV3Atelier = api;
+  global.ChaziAtelier = api;
 
   /* Auto-init */
   if (document.readyState === 'loading') {

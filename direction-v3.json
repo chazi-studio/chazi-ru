@@ -1,14 +1,22 @@
 {
-  "schemaVersion": "chazi.direction.v3.1",
-  "version": "3.1",
-  "clonedFrom": "v3_fullbleed_f2",
-  "lockedAt": "2026-12-30T23:55:00Z",
+  "schemaVersion": "chazi.direction.v3.2",
+  "version": "3.2",
+  "clonedFrom": "f2-architectural/v3.1_fullbleed_f2",
+  "lockedAt": "2026-12-31T01:45:00Z",
   "edition": "full-bleed-edge-to-edge-editable",
-  "improvementsV31": [
-    "Полноценный переключатель День / Ночь (Вечер): светлый архитектурный бетон #EDEAE4 в дневном режиме и глубокий графит #0D1013 в ночном, светлый дневной кадр render_12.jpg в Hero, синхронная кнопка в шапке и мобильном меню + localStorage",
-    "Кастомный архитектурный скроллбар F2 ★ вместо браузерного (тонкая ореховая планка с drag & click на главной странице + стилизованные скроллбары в Ателье и кейсах)",
-    "Исправленный скролл в Калькуляторе, Брифе и модалке кейса (Lenis stop/start + data-lenis-prevent + прямой scrollTo контейнера #atBriefScrollPane + scroll-spy шагов 01–05)",
-    "Все кнопки и интерактивные элементы приведены в рабочее состояние (Hero scroll-hint, filter-pill, строки тарифов, слайды галереи, копирование контактов, кнопка «Скопировать JSON», быстрая шторка-переход без залипания кликов)"
+  "improvementsV32": [
+    "#1 Скролл работает по всей странице (не только над шапкой): устранена блокировка колеса/Lenis, #chaziScrollbar не перекрывает контент и плавно таскается мышью",
+    "#2 Удалён блок .hero__lighting-switch («Вечер / День») из Hero; оставлен только переключатель с inline-SVG иконками Луны/Солнца #headerMoodToggle в шапке строго одной высоты (42px) с кнопками CTA",
+    "#3 Выдвижная группа .header-cta-group в шапке: скрыта пока виден Hero и плавно выезжает слева (site-header.show-header-cta), смещая переключатель День / Ночь влево",
+    "#4 Все кнопки в нижней строке Hero (Начать проект, Рассчитать бюджет, Повторить вход, Листайте вниз) гарантированно срабатывают от реального клика мышью",
+    "#5 Дневная тема (body.is-day) без единого тёмного пятна на главной странице, в Ателье (калькулятор, бриф, инпуты) и в кейсах; иконка ⇄ в .silk-handle__knob всегда светлая #FAF8F4",
+    "#6 Убран белый фон за стрелками изменения площади в калькуляторе: нативные спин-кнопки скрыты, добавлены прозрачные архитектурные кнопки-степперы − / + (шаг 5 м²)",
+    "#7 Исправлена шёлковая шторка #silkCompare и переключение 3 объектов (Buona Fortuna, Бетал и Наташа, Гаунова Ф.): pointerdown + setPointerCapture + pointermove + клавиши ←/→ + z-index и pointer-events у вкладок",
+    "#8 Блок #projects (4 сцены 100vw × 100vh .sticky-stack с GSAP scale: 0.94 и .stack-card__dim) и все 4 кнопки «Открыть историю проекта →» ([data-open-case]) гарантированно работают; ScrollTrigger.refresh() после инициализации",
+    "#9 Страница проекта (.at-case-modal) полностью переработана в редакционном стиле Kelly Wearstler (Magnum Opus) в палитре F2 ★: hero 100vw × 88vh, эссе, асимметричный диптих 62%/38%, Lightbox, приватный 3D-тур, экономия Китай и кросс-навигация «Другие проекты»",
+    "#10 Все кнопки и интерактивные строки в #conditions (.filter-pill, .condition-row, Заполнить бриф, Рассчитать бюджет) гарантированно работают",
+    "#11 Восстановлена выразительная слайд-анимация горизонтальной галереи Swiper (parallax: true, speed: 850, slidesPerView: 1.35, пагинация-точки, масштаб активного слайда) и рабочие клики «Смотреть проект →» ([data-gallery-case])",
+    "#12 Добавлен кастомный курсор F2 ★ (#chaziCursor, pointer-events: none, @media (hover: hover) and (pointer: fine)) на gsap.quickTo с контекстными капсулами («СМОТРЕТЬ», «⇄ ТЯНИТЕ», «ЛИСТАЙТЕ»)"
   ],
   "brand": {
     "name": "CHAZI",
@@ -33,7 +41,8 @@
       "width": "100vw",
       "height": "76vh",
       "desktopSlidesPerView": 1.35,
-      "parallax": true
+      "parallax": true,
+      "speed": 850
     },
     "conditionsSplit": "45% / 55%"
   },
@@ -71,7 +80,7 @@
     {
       "id": "horizontal-gallery",
       "title": "Горизонтальная кинематографичная галерея портфолио",
-      "engine": "Swiper (100vw, slidesPerView: 1.35)"
+      "engine": "Swiper (100vw, slidesPerView: 1.35, speed: 850, parallax: true)"
     },
     {
       "id": "before-after-silk",
@@ -87,11 +96,14 @@
       "id": "atelier-drawer",
       "title": "Полноэкранный «Ателье-оверлей» 100vw × 100vh",
       "engine": "atelier.js"
+    },
+    {
+      "id": "chazi-cursor",
+      "title": "Кастомный курсор F2 ★ с контекстными капсулами",
+      "engine": "gsap.quickTo"
     }
   ],
-  "excludedAnimations": [
-    "magnetic-cursor"
-  ],
+  "excludedAnimations": [],
   "constraints": {
     "minAreaM2": 100,
     "noTablesOnLanding": true,
@@ -111,7 +123,7 @@
       "data-open-case=\"case-gaunova\"",
       "data-open-case=\"case-afaunov\""
     ],
-    "motionApi": "window.ChaziV3Motion = { playCurtainTransition(onMidpoint), replayWelcome() }",
+    "motionApi": "window.ChaziV3Motion = { playCurtainTransition(onMidpoint), replayWelcome(), stopScroll(), startScroll(), scrollTo(target, opts), setMood(mood), showToast(message) }",
     "atelierApi": "window.ChaziV3Atelier = { open(tab), close(), openCase(caseId), closeCase() }"
   }
 }
