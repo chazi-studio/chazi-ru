@@ -1,7 +1,6 @@
 {
-  "schemaVersion": "chazi.direction.v3",
-  "lockedAt": "2026-12-30T21:05:00Z",
-  "edition": "full-bleed-edge-to-edge",
+  "schemaVersion": "chazi.direction.v2",
+  "lockedAt": "2026-12-30T20:43:34Z",
   "brand": {
     "name": "CHAZI",
     "fullName": "Студия частных интерьеров CHAZI",
@@ -12,58 +11,39 @@
     "wordmarkFont": "Montserrat",
     "wordmarkLetterSpacing": "0.14em"
   },
-  "layoutArchitecture": {
-    "mode": "full-bleed-100vw",
-    "narrowCenteredContainers": false,
-    "boxedCards": false,
-    "canvasBorderRadius": 0,
-    "canvasInlinePadding": 0,
-    "textOverlayInset": "clamp(20px, 3.2vw, 56px)",
-    "stickySceneSize": "100vw x 100vh",
-    "silkCompareSize": "100vw x 88vh",
-    "gallerySwiper": {
-      "width": "100vw",
-      "height": "76vh",
-      "desktopSlidesPerView": 1.35,
-      "parallax": true
-    },
-    "conditionsSplit": "45% / 55%"
-  },
   "welcomeDirection": {
     "id": "F2",
     "featured": true,
-    "title": "F2 ★ Архитектурный занавес (Full-Bleed)",
+    "title": "F2 ★ Архитектурный занавес",
     "palette": {
       "bgGraphite": "#0D1013",
       "slate": "#2E3B46",
       "walnut": "#B68B60",
       "warmStone": "#EAE6DF"
     },
-    "durationLimitSec": 1.7,
+    "durationLimitSec": 1.8,
     "hasReplayButton": true
   },
   "selectedAnimations": [
     {
       "id": "curtain-transition",
       "title": "Кинематографичная шторка-переход",
-      "target": "#curtainTransition",
-      "cancelsPrevious": true
+      "target": "#curtainTransition"
     },
     {
       "id": "split-text",
       "title": "Построчное и масочное раскрытие заголовков",
-      "engine": "SplitType + GSAP",
-      "guaranteedVisibilityRegistry": "splitRevealEntries + checkSplitVisibility()"
+      "engine": "SplitType + GSAP"
     },
     {
       "id": "clip-parallax",
       "title": "Раскрытие интерьеров через clip-path + глубинный параллакс",
-      "engine": "GSAP ScrollTrigger (scrub: true)"
+      "engine": "GSAP ScrollTrigger"
     },
     {
       "id": "horizontal-gallery",
       "title": "Горизонтальная кинематографичная галерея портфолио",
-      "engine": "Swiper (100vw, slidesPerView: 1.35)"
+      "engine": "Swiper"
     },
     {
       "id": "before-after-silk",
@@ -72,17 +52,31 @@
     },
     {
       "id": "sticky-stack",
-      "title": "Полноэкранный прилипающий стек сцен 100vw × 100vh",
-      "engine": "position: sticky + GSAP ScrollTrigger scale/dim"
+      "title": "Прилипающий стек карточек кейсов",
+      "engine": "position: sticky + GSAP ScrollTrigger"
     },
     {
       "id": "atelier-drawer",
-      "title": "Полноэкранный «Ателье-оверлей» 100vw × 100vh",
+      "title": "Полноэкранный «Ателье-оверлей»",
       "engine": "atelier.js"
     }
   ],
   "excludedAnimations": [
     "magnetic-cursor"
+  ],
+  "referenceStudios": [
+    {
+      "name": "Yodezeen",
+      "role": "Монументальный тёмный люкс, архитектура света и крупный масштаб кадров"
+    },
+    {
+      "name": "Kelly Wearstler",
+      "role": "Выразительная редакционная типографика, тактильность и связка «интерьер → мебель/свет с фабрик Китая −25–35%»"
+    },
+    {
+      "name": "Makhno Studio",
+      "role": "Атмосферный сторителлинг и интерактивный переключатель освещения «Вечер / День» на Hero"
+    }
   ],
   "constraints": {
     "minAreaM2": 100,
@@ -103,7 +97,6 @@
       "data-open-case=\"case-gaunova\"",
       "data-open-case=\"case-afaunov\""
     ],
-    "motionApi": "window.ChaziV3Motion = { playCurtainTransition(onMidpoint), replayWelcome() }",
-    "atelierApi": "window.ChaziV3Atelier = { open(tab), close(), openCase(caseId), closeCase() }"
+    "motionApi": "window.ChaziV2Motion = { playCurtainTransition(onMidpoint), replayWelcome() }"
   }
 }

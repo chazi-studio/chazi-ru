@@ -1,15 +1,15 @@
 /*
- * CHAZI Flagship V3 — Full-Bleed Motion Engine
- * 7 selected animations (custom cursor disabled by spec):
- * 1. curtain-transition (#curtainTransition with curtainTl.kill())
- * 2. split-text (SplitType + GSAP with splitRevealEntries + checkSplitVisibility())
- * 3. clip-parallax (clip-path + ScrollTrigger scrubbed parallax)
- * 4. horizontal-gallery (Swiper 100vw, slidesPerView: 1.35 desktop)
+ * CHAZI Flagship v2 — Motion Engine
+ * 7 selected animations:
+ * 1. curtain-transition (#curtainTransition)
+ * 2. split-text (SplitType + GSAP)
+ * 3. clip-parallax (clip-path + ScrollTrigger)
+ * 4. horizontal-gallery (Swiper)
  * 5. before-after-silk (gsap.quickTo)
- * 6. sticky-stack (100vw x 100vh position: sticky + scale/dim)
+ * 6. sticky-stack (position: sticky + GSAP scale)
  * 7. atelier-drawer (contract with atelier.js)
  *
- * Exports: window.ChaziV3Motion = { playCurtainTransition(onMidpoint), replayWelcome() }
+ * Exports: window.ChaziV2Motion = { playCurtainTransition(onMidpoint), replayWelcome() }
  */
 (function (global) {
   'use strict';
@@ -19,7 +19,6 @@
   var curtainTl = null;
   var splitRevealEntries = [];
   var heroRevealed = false;
-
   var compareItems = [
     {
       title: 'ЖК Buona Fortuna · Гостиная',
@@ -27,7 +26,7 @@
       imgReal: 'assets/renders/render_01.jpg',
       slot3d: 'assets/cases/buona-fortuna-3d.jpg',
       slotReal: 'assets/cases/buona-fortuna-real.jpg',
-      caption: 'ЖК Buona Fortuna · Гостиная — демо-сравнение тоновой подачи с инерцией. Слоты data-slot-3d / data-slot-real готовы для парных фото с объекта.'
+      caption: 'ЖК Buona Fortuna · Гостиная — демо-сравнение тоновой подачи с инерцией. Слоты data-slot-3d и data-slot-real подготовлены для замены на парные фото с объекта.'
     },
     {
       title: 'Дом Бетал и Наташа · Столовая',
@@ -35,7 +34,7 @@
       imgReal: 'assets/renders/render_02.jpg',
       slot3d: 'assets/cases/betal-dining-3d.jpg',
       slotReal: 'assets/cases/betal-dining-real.jpg',
-      caption: 'Дом Бетал и Наташа · Столовая — демо-сравнение вечернего света и фактур. Слоты data-slot-3d / data-slot-real подготовлены для замены на реальные фото.'
+      caption: 'Дом Бетал и Наташа · Столовая — демо-сравнение вечернего света и фактур. Слоты data-slot-3d и data-slot-real подготовлены для замены на реальные фото.'
     },
     {
       title: 'Резиденция Гаунова Ф. · Гостиная',
@@ -43,7 +42,7 @@
       imgReal: 'assets/renders/render_03.jpg',
       slot3d: 'assets/cases/gaunova-living-3d.jpg',
       slotReal: 'assets/cases/gaunova-living-real.jpg',
-      caption: 'Резиденция Гаунова Ф. · Гостиная — демо-сравнение тёплой палитры. Слоты data-slot-3d / data-slot-real готовы к загрузке финальной фотосъёмки.'
+      caption: 'Резиденция Гаунова Ф. · Гостиная — демо-сравнение тёплой палитры. Слоты data-slot-3d и data-slot-real готовы к загрузке финальной фотосъёмки.'
     }
   ];
 
@@ -55,14 +54,13 @@
     return typeof global.ScrollTrigger !== 'undefined';
   }
 
-  /* Lenis smooth scroll synced with ScrollTrigger */
   function initLenis() {
     if (typeof global.Lenis === 'undefined') return;
     lenisInstance = new global.Lenis({
       duration: 1.15,
       easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); },
       smoothWheel: true,
-      touchMultiplier: 1.4
+      touchMultiplier: 1.5
     });
 
     if (hasScrollTrigger()) {
@@ -126,7 +124,7 @@
         if (!target) return;
         e.preventDefault();
         if (lenisInstance) {
-          lenisInstance.scrollTo(target, { offset: 0 });
+          lenisInstance.scrollTo(target, { offset: -64 });
         } else {
           target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
@@ -134,7 +132,7 @@
     });
   }
 
-  /* Hero lighting switch: Вечер / День */
+  /* 1. Hero lighting switch (Makhno Studio style: Вечер / День) */
   function initHeroMoodSwitch() {
     var buttons = document.querySelectorAll('[data-set-mood]');
     var imgs = document.querySelectorAll('[data-hero-scene]');
@@ -157,6 +155,7 @@
     });
   }
 
+  /* Hero final reveal (guaranteed opacity: 1, y: 0) */
   function revealHeroInstant() {
     var items = document.querySelectorAll('.hero__title, [data-hero-reveal]');
     if (hasGsap()) {
@@ -184,11 +183,20 @@
     });
 
     if (heroTitle) {
-      tl.fromTo(heroTitle,
-        { y: 26, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.65, ease: 'power3.out' },
-        0
-      );
+      var lines = heroTitle.querySelectorAll('.line');
+      if (lines.length) {
+        tl.fromTo(lines,
+          { yPercent: 105, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.72, stagger: 0.08, ease: 'power3.out' },
+          0
+        );
+      } else {
+        tl.fromTo(heroTitle,
+          { y: 24, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.65, ease: 'power3.out' },
+          0
+        );
+      }
     }
 
     if (reveals.length) {
@@ -200,7 +208,7 @@
     }
   }
 
-  /* 0. Welcome Curtain F2 ★ (clip-path reveal <= 1.7s) */
+  /* 2. Welcome Curtain (F2 ★) — total <= 1.8s */
   function runWelcomeCurtain() {
     var curtain = document.getElementById('welcomeCurtain');
     var left = curtain ? curtain.querySelector('.welcome-panel--left') : null;
@@ -225,8 +233,8 @@
     var countObj = { val: 0 };
     if (counter) counter.textContent = '00';
 
-    global.gsap.set(left, { clipPath: 'inset(0 0% 0 0)' });
-    global.gsap.set(right, { clipPath: 'inset(0 0 0 0%)' });
+    global.gsap.set(left, { clipPath: 'inset(0 0% 0 0)', xPercent: 0 });
+    global.gsap.set(right, { clipPath: 'inset(0 0 0 0%)', xPercent: 0 });
     global.gsap.set(core, { opacity: 1, y: 0, scale: 1 });
 
     welcomeTl = global.gsap.timeline({
@@ -240,7 +248,7 @@
     welcomeTl
       .to(countObj, {
         val: 100,
-        duration: 0.68,
+        duration: 0.72,
         ease: 'power2.inOut',
         onUpdate: function () {
           if (counter) {
@@ -252,26 +260,27 @@
       .to(core, {
         opacity: 0,
         y: -18,
-        duration: 0.26,
+        duration: 0.28,
         ease: 'power2.in'
-      }, 0.68)
+      }, 0.72)
       .to(left, {
         clipPath: 'inset(0 100% 0 0)',
-        duration: 0.64,
+        duration: 0.68,
         ease: 'power4.inOut'
-      }, 0.8)
+      }, 0.86)
       .to(right, {
         clipPath: 'inset(0 0 0 100%)',
-        duration: 0.64,
+        duration: 0.68,
         ease: 'power4.inOut'
-      }, 0.8)
+      }, 0.86)
       .add(function () {
         if (!heroRevealed) animateHeroIn();
-      }, 0.9);
+      }, 0.96);
 
+    // Safety fallback so hero is guaranteed visible in <= 1.8s
     global.setTimeout(function () {
       revealHeroInstant();
-    }, 1700);
+    }, 1780);
   }
 
   function replayWelcome() {
@@ -284,7 +293,7 @@
     runWelcomeCurtain();
   }
 
-  /* 1. Curtain Transition (#curtainTransition) — kills previous timeline before replay */
+  /* 3. Curtain Transition (#curtainTransition) */
   function playCurtainTransition(onMidpoint) {
     var root = document.getElementById('curtainTransition');
     var topSlab = root ? root.querySelector('.curtain-slab--top') : null;
@@ -313,46 +322,45 @@
       }
     });
 
-    curtainTl
-      .to([topSlab, bottomSlab], {
-        y: '0%',
-        duration: 0.4,
-        ease: 'power4.inOut'
-      }, 0)
-      .to(emblem, {
-        opacity: 1,
-        scale: 1,
-        duration: 0.22,
-        ease: 'power2.out'
-      }, 0.18)
-      .add(function () {
-        if (typeof onMidpoint === 'function') {
-          try {
-            onMidpoint();
-          } catch (err) {
-            console.error('ChaziV3Motion midpoint error:', err);
-          }
+    curtainTl.to([topSlab, bottomSlab], {
+      y: '0%',
+      duration: 0.42,
+      ease: 'power4.inOut'
+    }, 0)
+    .to(emblem, {
+      opacity: 1,
+      scale: 1,
+      duration: 0.24,
+      ease: 'power2.out'
+    }, 0.2)
+    .add(function () {
+      if (typeof onMidpoint === 'function') {
+        try {
+          onMidpoint();
+        } catch (err) {
+          console.error('ChaziV2Motion midpoint error:', err);
         }
-      })
-      .to(emblem, {
-        opacity: 0,
-        scale: 0.92,
-        duration: 0.2,
-        ease: 'power2.in'
-      }, '+=0.06')
-      .to(topSlab, {
-        y: '-102%',
-        duration: 0.42,
-        ease: 'power4.inOut'
-      }, '<')
-      .to(bottomSlab, {
-        y: '102%',
-        duration: 0.42,
-        ease: 'power4.inOut'
-      }, '<');
+      }
+    })
+    .to(emblem, {
+      opacity: 0,
+      scale: 0.92,
+      duration: 0.2,
+      ease: 'power2.in'
+    }, '+=0.06')
+    .to(topSlab, {
+      y: '-102%',
+      duration: 0.44,
+      ease: 'power4.inOut'
+    }, '<')
+    .to(bottomSlab, {
+      y: '102%',
+      duration: 0.44,
+      ease: 'power4.inOut'
+    }, '<');
   }
 
-  /* 2. SplitType + GSAP with guaranteed visibility registry */
+  /* 4. SplitType + GSAP line reveals (guaranteed visible on scroll & programmatic scrollTo) */
   function revealSplitEntry(entry) {
     if (!entry || entry.revealed) return;
     entry.revealed = true;
@@ -421,23 +429,23 @@
     checkSplitVisibility();
   }
 
-  /* 3. clip-path + ScrollTrigger scrubbed parallax */
+  /* 5. clip-path + ScrollTrigger parallax */
   function initClipParallax() {
     if (!hasGsap() || !hasScrollTrigger()) return;
 
-    document.querySelectorAll('[data-clip-parallax]').forEach(function (spread) {
-      var media = spread.querySelector('.spread__media');
-      var img = media ? media.querySelector('img') : null;
+    document.querySelectorAll('[data-clip-parallax]').forEach(function (frame) {
+      var media = frame.querySelector('.approach-frame__media');
+      var img = frame.querySelector('img');
       if (!media || !img) return;
 
       global.gsap.fromTo(media,
-        { clipPath: 'inset(6% 0% 6% 0%)' },
+        { clipPath: 'inset(10% 0% 10% 0%)' },
         {
           clipPath: 'inset(0% 0% 0% 0%)',
-          duration: 0.95,
+          duration: 1.0,
           ease: 'power3.out',
           scrollTrigger: {
-            trigger: spread,
+            trigger: frame,
             start: 'top 88%',
             once: true
           }
@@ -450,7 +458,7 @@
           yPercent: 8,
           ease: 'none',
           scrollTrigger: {
-            trigger: spread,
+            trigger: frame,
             start: 'top bottom',
             end: 'bottom top',
             scrub: true
@@ -460,7 +468,7 @@
     });
   }
 
-  /* 4. Full-Bleed Sticky Stack (100vw x 100vh) scale + dim */
+  /* 6. Sticky Stacking Cards scale */
   function initStickyStack() {
     if (!hasGsap() || !hasScrollTrigger()) return;
 
@@ -469,37 +477,22 @@
       var cards = global.gsap.utils.toArray('[data-stack-card]');
       cards.forEach(function (card, idx) {
         if (idx === cards.length - 1) return;
-        var nextCard = cards[idx + 1];
-        var dimLayer = card.querySelector('.stack-card__dim');
-
         global.gsap.to(card, {
           scale: 0.94,
+          opacity: 0.88,
           ease: 'none',
           scrollTrigger: {
-            trigger: nextCard,
-            start: 'top bottom',
-            end: 'top top',
+            trigger: cards[idx + 1],
+            start: 'top 78%',
+            end: 'top 24%',
             scrub: true
           }
         });
-
-        if (dimLayer) {
-          global.gsap.to(dimLayer, {
-            opacity: 0.42,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: nextCard,
-              start: 'top bottom',
-              end: 'top top',
-              scrub: true
-            }
-          });
-        }
       });
     });
   }
 
-  /* 5. Before / After Silk Curtain (gsap.quickTo) */
+  /* 7. Before / After Silk Curtain (gsap.quickTo) */
   function initBeforeAfterSilk() {
     var box = document.getElementById('silkCompare');
     var beforeLayer = document.getElementById('silkBeforeLayer');
@@ -524,7 +517,7 @@
     if (hasGsap() && typeof global.gsap.quickTo === 'function') {
       var proxy = { pct: 50 };
       quickPct = global.gsap.quickTo(proxy, 'pct', {
-        duration: 0.42,
+        duration: 0.45,
         ease: 'power3.out',
         onUpdate: function () {
           applyPct(proxy.pct);
@@ -545,7 +538,6 @@
 
     var dragging = false;
     box.addEventListener('pointerdown', function (e) {
-      if (e.target && e.target.closest && e.target.closest('.compare__tabs')) return;
       dragging = true;
       moveToClientX(e.clientX);
     });
@@ -553,7 +545,6 @@
       dragging = false;
     });
     box.addEventListener('pointermove', function (e) {
-      if (e.target && e.target.closest && e.target.closest('.compare__tabs')) return;
       if (e.pointerType === 'mouse' || dragging) {
         moveToClientX(e.clientX);
       }
@@ -596,7 +587,7 @@
     applyPct(50);
   }
 
-  /* 6. Horizontal Gallery (100vw Swiper, slidesPerView: 1.35 on desktop) */
+  /* 8. Horizontal Gallery (Swiper) */
   function initHorizontalGallery() {
     if (typeof global.Swiper === 'undefined') return;
     var el = document.getElementById('gallerySwiper');
@@ -607,22 +598,11 @@
     var nextBtn = document.getElementById('galleryNext');
 
     var swiper = new global.Swiper(el, {
-      slidesPerView: 1.08,
-      spaceBetween: 0,
-      speed: 780,
-      parallax: true,
+      slidesPerView: 'auto',
+      spaceBetween: 24,
+      speed: 750,
       grabCursor: true,
       keyboard: { enabled: true },
-      breakpoints: {
-        768: {
-          slidesPerView: 1.2,
-          spaceBetween: 0
-        },
-        1024: {
-          slidesPerView: 1.35,
-          spaceBetween: 0
-        }
-      },
       navigation: {
         prevEl: prevBtn,
         nextEl: nextBtn
@@ -662,7 +642,7 @@
     runWelcomeCurtain();
   }
 
-  global.ChaziV3Motion = {
+  global.ChaziV2Motion = {
     playCurtainTransition: playCurtainTransition,
     replayWelcome: replayWelcome
   };

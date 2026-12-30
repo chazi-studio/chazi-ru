@@ -1,13 +1,12 @@
 /* ==========================================================================
-   CHAZI Studio — V3 Full-Bleed Edge-to-Edge Atelier & Case Modal (F2 ★)
+   CHAZI Studio — F2 Flagship Atelier Overlay & Case Modal
    Integration contract:
    - Mounts into #atelierOverlayRoot and #caseModalRoot (auto-created if absent)
-   - Exports window.ChaziV3Atelier = { open, close, openCase, closeCase }
+   - Exports window.ChaziV2Atelier = { open, close, openCase, closeCase }
    - Delegates clicks on [data-open-atelier] and [data-open-case]
    - Supports #brief URL hash and hashchange
-   - Calls window.ChaziV3Motion?.playCurtainTransition() on open
+   - Uses window.ChaziCore from shared/chazi-core.js
    - Strictly exports sourceVariant: "F2" (schema chazi.brief.v1)
-   - Writes window.__lastExportedBrief BEFORE downloading Blob
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -18,7 +17,6 @@
 
   var RENDERS_BASE = 'assets/renders/';
 
-  /* Exact 100×100 CH monogram (1 path + 8 rect, zero distortion) */
   var MONOGRAM_SVG =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="at-monogram" aria-hidden="true">' +
     '<path fill="currentColor" fill-rule="evenodd" d="M4,4 H96 V96 H4 Z M8,8 V92 H92 V8 Z"/>' +
@@ -47,7 +45,7 @@
       duration: '14 месяцев',
       summary:
         'Приватная семейная резиденция с двусветной гостиной, натуральным сланцем, ореховым шпоном и выверенной архитектурной подсветкой. Все корпусные изделия, кухня и мягкая группа проектировались под прямое производство с фабриками Китая — с жёстким контролем чертежей и образцов.',
-      palette: ['#0D1013', '#2E3B46', '#B68B60', '#EAE6DF'],
+      palette: ['#11161B', '#2E3B46', '#B68B60', '#EAE6DF'],
       renders: [
         { file: 'render_02.jpg', caption: 'Гостиная · вечерний сценарий света 2700K' },
         { file: 'render_06.jpg', caption: 'Столовая зона · натуральный орех и камень' },
@@ -91,7 +89,7 @@
       duration: '8 месяцев',
       summary:
         'Сдержанный современный интерьер с акцентом на тактильность поверхностей: матовая штукатурка, тонированный дуб, скрытая линейная подсветка и продуманные системы хранения до потолка. Каждый узел примыкания выдан в рабочих чертежах.',
-      palette: ['#D8D1C7', '#9F7A54', '#2E3B46', '#0D1013'],
+      palette: ['#D8D1C7', '#9F7A54', '#2E3B46', '#11161B'],
       renders: [
         { file: 'render_03.jpg', caption: 'Общественная зона · баланс света и пропорций' },
         { file: 'render_08.jpg', caption: 'Камерная спальня · природные текстуры' },
@@ -189,7 +187,6 @@
   var isOverlayOpen = false;
   var isCaseOpen = false;
   var currentCaseId = null;
-  var currentRenderIdx = 0;
   var mounted = false;
 
   var overlayRoot = null;
@@ -225,13 +222,14 @@
     if (c && typeof c.calculateEstimate === 'function') {
       return c.calculateEstimate(params);
     }
+    // Minimal defensive fallback (identical math) if ChaziCore is not loaded
     var area = Math.max(1, Number(params.areaM2) || 215);
     var baseMap = { comfort_plus: 110000, business: 192000, premium: 330000 };
     var chinaMap = { comfort_plus: 9000, business: 18000, premium: 32000 };
     var tier = baseMap[params.budgetTier] ? params.budgetTier : 'business';
     var typeMult = params.propertyType === 'apartment_new' ? 1.0 : 1.2;
     var engMult = params.engineeringLevel === 'advanced' ? 1.15 : 1.0;
-    var reserveRate = Number(params.reserveRate) === 0.15 ? 0.15 : 0.10;
+    var reserveRate = params.reserveRate === 0.15 ? 0.15 : 0.1;
     var basePerM2 = baseMap[tier];
     var sub = area * basePerM2 * typeMult * engMult;
     var total = Math.round(sub * (1 + reserveRate));
@@ -273,10 +271,10 @@
   function triggerCurtain() {
     try {
       if (
-        global.ChaziV3Motion &&
-        typeof global.ChaziV3Motion.playCurtainTransition === 'function'
+        global.ChaziV2Motion &&
+        typeof global.ChaziV2Motion.playCurtainTransition === 'function'
       ) {
-        global.ChaziV3Motion.playCurtainTransition();
+        global.ChaziV2Motion.playCurtainTransition();
       }
     } catch (e) {
       // Never block opening overlay on motion error
@@ -285,8 +283,8 @@
 
   function syncBodyLock() {
     var locked = isOverlayOpen || isCaseOpen;
-    document.documentElement.classList.toggle('chazi-v3-atelier-lock', locked);
-    document.body.classList.toggle('chazi-v3-atelier-lock', locked);
+    document.documentElement.classList.toggle('chazi-atelier-lock', locked);
+    document.body.classList.toggle('chazi-atelier-lock', locked);
   }
 
   function ensureRoots() {
@@ -303,6 +301,10 @@
       document.body.appendChild(caseRoot);
     }
   }
+
+  /* ========================================================================
+     RENDER ATELIER OVERLAY (CALCULATOR + BRIEF)
+     ======================================================================== */
 
   function getStyleOptions() {
     var c = CORE();
@@ -331,10 +333,6 @@
         ];
   }
 
-  /* ========================================================================
-     HTML TEMPLATES (FULL-BLEED 100vw × 100vh)
-     ======================================================================== */
-
   function buildOverlayHTML() {
     var stylesHtml = getStyleOptions()
       .map(function (opt) {
@@ -360,227 +358,199 @@
 
     return (
       '<div class="at-overlay" role="dialog" aria-modal="true" aria-label="Ателье Chazi — Калькулятор и Бриф">' +
-      '  <header class="at-header">' +
-      '    <a href="#top" class="at-brand" data-at-close-overlay>' +
-             MONOGRAM_SVG +
-      '      <span class="at-brand-text">' +
-      '        <span class="at-brand-name">CHAZI</span>' +
-      '        <span class="at-brand-sub">Приватное ателье · Нальчик</span>' +
-      '      </span>' +
-      '    </a>' +
-      '    <nav class="at-tabs" role="tablist" aria-label="Разделы ателье">' +
-      '      <button type="button" role="tab" class="at-tab-btn is-active" data-at-tab="calculator" aria-selected="true">' +
-      '        <span class="at-tab-num">01</span><span>Калькулятор<span class="at-tab-label-long"> бюджета</span></span>' +
-      '      </button>' +
-      '      <button type="button" role="tab" class="at-tab-btn" data-at-tab="brief" aria-selected="false">' +
-      '        <span class="at-tab-num">02</span><span>Бриф<span class="at-tab-label-long">-анкета</span></span>' +
-      '      </button>' +
-      '    </nav>' +
-      '    <button type="button" class="at-close-btn" data-at-close-overlay aria-label="Закрыть">✕</button>' +
-      '  </header>' +
+      '  <div class="at-backdrop" data-at-close-overlay></div>' +
+      '  <div class="at-shell">' +
+      '    <header class="at-header">' +
+      '      <a href="#top" class="at-brand" data-at-close-overlay>' +
+               MONOGRAM_SVG +
+      '        <span class="at-brand-text">' +
+      '          <span class="at-brand-name">CHAZI</span>' +
+      '          <span class="at-brand-sub">Приватное ателье · Нальчик</span>' +
+      '        </span>' +
+      '      </a>' +
+      '      <nav class="at-tabs" role="tablist" aria-label="Разделы ателье">' +
+      '        <button type="button" role="tab" class="at-tab-btn is-active" data-at-tab="calculator" aria-selected="true">' +
+      '          <span class="at-tab-num">01</span><span>Калькулятор бюджета</span>' +
+      '        </button>' +
+      '        <button type="button" role="tab" class="at-tab-btn" data-at-tab="brief" aria-selected="false">' +
+      '          <span class="at-tab-num">02</span><span>Бриф-анкета</span>' +
+      '        </button>' +
+      '      </nav>' +
+      '      <button type="button" class="at-close-btn" data-at-close-overlay aria-label="Закрыть">✕</button>' +
+      '    </header>' +
+      '    <div class="at-body" id="atOverlayScrollBody">' +
+      '      <div class="at-container">' +
 
-      '  <div class="at-body">' +
+      /* TAB 1: CALCULATOR */
+      '        <section class="at-panel is-active" data-at-panel="calculator">' +
+      '          <div class="at-section-intro">' +
+      '            <div>' +
+      '              <div class="at-eyebrow">Предварительный расчёт · 2026</div>' +
+      '              <h2 class="at-title">Калькулятор <em>реализации</em></h2>' +
+      '              <p class="at-subtitle">Честный ориентир бюджета ремонта и комплектации до начала работ: от строительно-монтажных этапов до мебели, света и экономии через прямые фабрики Китая.</p>' +
+      '            </div>' +
+      '          </div>' +
 
-      /* TAB 1: CALCULATOR — 50vw / 50vw FULL-HEIGHT ARCHITECTURAL SPLIT */
-      '    <section class="at-panel is-active" data-at-panel="calculator">' +
-      '      <div class="at-calc-split">' +
-
-      /* LEFT 50vw */
-      '        <div class="at-calc-left">' +
-      '          <div class="at-eyebrow">Предварительный расчёт · 2027</div>' +
-      '          <h2 class="at-title">Калькулятор <em>реализации</em></h2>' +
-      '          <p class="at-subtitle">Честный ориентир бюджета ремонта и комплектации до начала работ: от строительно-монтажных этапов до мебели, света и экономии через прямые фабрики Китая.</p>' +
-
-      '          <div class="at-controls">' +
+      '          <div class="at-calc-grid">' +
+      '            <div class="at-controls">' +
 
       /* Area */
-      '            <div class="at-field-group">' +
-      '              <div class="at-label-row">' +
-      '                <label class="at-label" for="atCalcAreaInput">Площадь объекта</label>' +
-      '                <span class="at-label-hint">Базовый фокус от 100 м²</span>' +
+      '              <div class="at-field-group">' +
+      '                <div class="at-label-row">' +
+      '                  <label class="at-label" for="atCalcAreaInput">Площадь объекта</label>' +
+      '                  <span class="at-label-hint">Базовый фокус от 100 м²</span>' +
+      '                </div>' +
+      '                <div class="at-area-display">' +
+      '                  <input type="number" id="atCalcAreaInput" class="at-area-input" min="20" max="1500" step="1" value="215" inputmode="numeric">' +
+      '                  <span class="at-area-unit">м²</span>' +
+      '                </div>' +
+      '                <input type="range" id="atCalcAreaRange" class="at-range" min="40" max="600" step="5" value="215" aria-label="Ползунок площади">' +
+      '                <div class="at-range-ticks"><span>40 м²</span><span>100 м²</span><span>215 м²</span><span>400 м²</span><span>600 м²</span></div>' +
+      '                <div class="at-under100-notice" id="atCalcUnder100">' +
+      '                  Мы специализируемся на полных циклах <strong>от 100 м²</strong>. Для объектов меньшей площади доступна <strong>разовая архитектурная консультация / аудит планировки (15 000–25 000 ₽)</strong> — сумма полностью засчитывается в договор при переходе на проект в течение 14 дней.' +
+      '                </div>' +
       '              </div>' +
-      '              <div class="at-area-display">' +
-      '                <input type="number" id="atCalcAreaInput" class="at-area-input" min="20" max="1500" step="1" value="215" inputmode="numeric">' +
-      '                <span class="at-area-unit">м²</span>' +
-      '              </div>' +
-      '              <input type="range" id="atCalcAreaRange" class="at-range" min="40" max="600" step="5" value="215" aria-label="Ползунок площади">' +
-      '              <div class="at-range-ticks"><span>40 м²</span><span>100 м²</span><span>215 м²</span><span>400 м²</span><span>600 м²</span></div>' +
-      '              <div class="at-under100-notice" id="atCalcUnder100">' +
-      '                Мы специализируемся на полных циклах <strong>от 100 м²</strong>. Для объектов меньшей площади доступна <strong>разовая архитектурная консультация / аудит планировки (15 000–25 000 ₽)</strong> — сумма полностью засчитывается в договор при переходе на проект в течение 14 дней.' +
-      '              </div>' +
-      '            </div>' +
 
       /* Tier */
-      '            <div class="at-field-group">' +
-      '              <div class="at-label-row">' +
-      '                <span class="at-label">Класс реализации</span>' +
-      '                <span class="at-label-hint" id="atCalcTierRateHint">192 000 ₽/м²</span>' +
+      '              <div class="at-field-group">' +
+      '                <div class="at-label-row">' +
+      '                  <span class="at-label">Класс реализации</span>' +
+      '                  <span class="at-label-hint" id="atCalcTierRateHint">192 000 ₽/м²</span>' +
+      '                </div>' +
+      '                <div class="at-tier-grid">' +
+      '                  <button type="button" class="at-tier-btn" data-calc-tier="comfort_plus">' +
+      '                    <span class="at-tier-name">Комфорт+</span>' +
+      '                    <span class="at-tier-rate">110 000 ₽/м²</span>' +
+      '                  </button>' +
+      '                  <button type="button" class="at-tier-btn is-active" data-calc-tier="business">' +
+      '                    <span class="at-tier-name">Бизнес</span>' +
+      '                    <span class="at-tier-rate">192 000 ₽/м²</span>' +
+      '                  </button>' +
+      '                  <button type="button" class="at-tier-btn" data-calc-tier="premium">' +
+      '                    <span class="at-tier-name">Премиум</span>' +
+      '                    <span class="at-tier-rate">330 000 ₽/м²</span>' +
+      '                  </button>' +
+      '                </div>' +
+      '                <p class="at-tier-desc" id="atCalcTierDesc"></p>' +
       '              </div>' +
-      '              <div class="at-tier-grid">' +
-      '                <button type="button" class="at-tier-btn" data-calc-tier="comfort_plus">' +
-      '                  <span class="at-tier-name">Комфорт+</span>' +
-      '                  <span class="at-tier-rate">110 000 ₽/м²</span>' +
-      '                </button>' +
-      '                <button type="button" class="at-tier-btn is-active" data-calc-tier="business">' +
-      '                  <span class="at-tier-name">Бизнес</span>' +
-      '                  <span class="at-tier-rate">192 000 ₽/м²</span>' +
-      '                </button>' +
-      '                <button type="button" class="at-tier-btn" data-calc-tier="premium">' +
-      '                  <span class="at-tier-name">Премиум</span>' +
-      '                  <span class="at-tier-rate">330 000 ₽/м²</span>' +
-      '                </button>' +
-      '              </div>' +
-      '              <p class="at-tier-desc" id="atCalcTierDesc"></p>' +
-      '            </div>' +
 
       /* Property Type */
-      '            <div class="at-field-group">' +
-      '              <div class="at-label-row">' +
-      '                <span class="at-label">Тип объекта</span>' +
-      '                <span class="at-label-hint">Коэффициент объёма</span>' +
+      '              <div class="at-field-group">' +
+      '                <div class="at-label-row">' +
+      '                  <span class="at-label">Тип объекта</span>' +
+      '                  <span class="at-label-hint">Коэффициент объёма</span>' +
+      '                </div>' +
+      '                <div class="at-seg-row">' +
+      '                  <button type="button" class="at-seg-btn is-active" data-calc-prop="apartment_new">' +
+      '                    <span>Квартира в новостройке</span>' +
+      '                    <span class="at-seg-meta">× 1.0</span>' +
+      '                  </button>' +
+      '                  <button type="button" class="at-seg-btn" data-calc-prop="house">' +
+      '                    <span>Частный дом</span>' +
+      '                    <span class="at-seg-meta">× 1.20</span>' +
+      '                  </button>' +
+      '                </div>' +
       '              </div>' +
-      '              <div class="at-seg-row">' +
-      '                <button type="button" class="at-seg-btn is-active" data-calc-prop="apartment_new">' +
-      '                  <span>Квартира в новостройке</span>' +
-      '                  <span class="at-seg-meta">× 1.0</span>' +
-      '                </button>' +
-      '                <button type="button" class="at-seg-btn" data-calc-prop="house">' +
-      '                  <span>Частный дом</span>' +
-      '                  <span class="at-seg-meta">× 1.20</span>' +
-      '                </button>' +
-      '              </div>' +
-      '            </div>' +
 
       /* Engineering & Reserve */
-      '            <div class="at-field-group">' +
-      '              <div class="at-label-row">' +
-      '                <span class="at-label">Инженерия и резерв</span>' +
+      '              <div class="at-field-group">' +
+      '                <div class="at-label-row">' +
+      '                  <span class="at-label">Инженерия и резерв</span>' +
+      '                </div>' +
+      '                <div class="at-seg-row">' +
+      '                  <button type="button" class="at-seg-btn is-active" data-calc-eng="standard">' +
+      '                    <span>Стандарт</span>' +
+      '                    <span class="at-seg-meta">× 1.0</span>' +
+      '                  </button>' +
+      '                  <button type="button" class="at-seg-btn" data-calc-eng="advanced">' +
+      '                    <span>Сложная инженерия</span>' +
+      '                    <span class="at-seg-meta">× 1.15 · вентиляция / умный дом</span>' +
+      '                  </button>' +
+      '                </div>' +
+      '                <div class="at-seg-row">' +
+      '                  <button type="button" class="at-seg-btn is-active" data-calc-reserve="0.10">' +
+      '                    <span>Резерв 10%</span>' +
+      '                    <span class="at-seg-meta">Базовый буфер</span>' +
+      '                  </button>' +
+      '                  <button type="button" class="at-seg-btn" data-calc-reserve="0.15">' +
+      '                    <span>Резерв 15%</span>' +
+      '                    <span class="at-seg-meta">Рекомендуется для дома</span>' +
+      '                  </button>' +
+      '                </div>' +
       '              </div>' +
-      '              <div class="at-seg-row">' +
-      '                <button type="button" class="at-seg-btn is-active" data-calc-eng="standard">' +
-      '                  <span>Стандарт</span>' +
-      '                  <span class="at-seg-meta">× 1.0</span>' +
-      '                </button>' +
-      '                <button type="button" class="at-seg-btn" data-calc-eng="advanced">' +
-      '                  <span>Сложная инженерия</span>' +
-      '                  <span class="at-seg-meta">× 1.15 · вентиляция / умный дом</span>' +
-      '                </button>' +
-      '              </div>' +
-      '              <div class="at-seg-row">' +
-      '                <button type="button" class="at-seg-btn is-active" data-calc-reserve="0.10">' +
-      '                  <span>Резерв 10%</span>' +
-      '                  <span class="at-seg-meta">Базовый буфер</span>' +
-      '                </button>' +
-      '                <button type="button" class="at-seg-btn" data-calc-reserve="0.15">' +
-      '                  <span>Резерв 15%</span>' +
-      '                  <span class="at-seg-meta">Рекомендуется для дома</span>' +
-      '                </button>' +
-      '              </div>' +
-      '            </div>' +
 
       /* China Toggle */
-      '            <label class="at-toggle-card" for="atCalcChinaToggle">' +
-      '              <span class="at-toggle-info">' +
-      '                <span class="at-toggle-title">Прямой заказ мебели и света в Китае (−25–35%)</span>' +
-      '                <span class="at-toggle-desc">Свои партнёры и проверка качества на фабриках в Фошане. Прозрачное разделение транзитной стоимости и комиссии студии.</span>' +
-      '              </span>' +
-      '              <span class="at-switch">' +
-      '                <input type="checkbox" id="atCalcChinaToggle" checked>' +
-      '                <span class="at-switch-track"></span>' +
-      '              </span>' +
-      '            </label>' +
+      '              <label class="at-toggle-card" for="atCalcChinaToggle">' +
+      '                <span class="at-toggle-info">' +
+      '                  <span class="at-toggle-title">Прямой заказ мебели и света в Китае (−25–35%)</span>' +
+      '                  <span class="at-toggle-desc">Свои партнёры и проверка качества на фабриках в Фошане. Прозрачное разделение транзитной стоимости и комиссии студии.</span>' +
+      '                </span>' +
+      '                <span class="at-switch">' +
+      '                  <input type="checkbox" id="atCalcChinaToggle" checked>' +
+      '                  <span class="at-switch-track"></span>' +
+      '                </span>' +
+      '              </label>' +
 
-      '          </div>' +
-      '        </div>' +
-
-      /* RIGHT 50vw */
-      '        <div class="at-calc-right">' +
-      '          <div class="at-hero-figure-block">' +
-      '            <span class="at-hero-kicker" id="atHeroKicker">Ориентировочный бюджет реализации</span>' +
-      '            <div class="at-hero-total" id="atHeroTotal">0 ₽</div>' +
-      '            <div class="at-hero-meta" id="atHeroMeta"></div>' +
-      '          </div>' +
-
-      '          <div>' +
-      '            <div class="at-breakdown-title">Структура бюджета · 7 статей (без резерва)</div>' +
-      '            <div id="atBreakdownList"></div>' +
-      '          </div>' +
-
-      '          <div class="at-services-block">' +
-      '            <div class="at-breakdown-title">Услуги студии CHAZI</div>' +
-      '            <div class="at-service-line">' +
-      '              <span class="at-service-name"><strong>Дизайн-проект (ДП)</strong> · 7 000 ₽/м²</span>' +
-      '              <span class="at-service-val" id="atDpTotal">0 ₽</span>' +
       '            </div>' +
-      '            <div class="at-tranches">' +
-      '              <div class="at-tranche-pill"><span>40% · ПР</span><strong id="atDpT1">0 ₽</strong></div>' +
-      '              <div class="at-tranche-pill"><span>30% · 3D и 360°</span><strong id="atDpT2">0 ₽</strong></div>' +
-      '              <div class="at-tranche-pill"><span>30% · Чертежи + А4</span><strong id="atDpT3">0 ₽</strong></div>' +
-      '            </div>' +
-      '            <div class="at-service-line">' +
-      '              <span class="at-service-name"><strong>Комплектация (КМП)</strong> · 2 000 ₽/м²</span>' +
-      '              <span class="at-service-val" id="atKmpTotal">0 ₽</span>' +
-      '            </div>' +
-      '            <div class="at-service-line">' +
-      '              <span class="at-service-name"><strong>Авторский надзор (АН)</strong> · 4 выезда/мес</span>' +
-      '              <span class="at-service-val">55 000–75 000 ₽/мес</span>' +
-      '            </div>' +
-      '          </div>' +
 
-      '          <div class="at-china-callout" id="atChinaCallout">' +
-      '            <div class="at-china-callout-top">' +
-      '              <span class="at-china-callout-label">Экономия через Китай</span>' +
-      '              <span class="at-china-callout-val" id="atChinaSavedVal">0 ₽</span>' +
-      '            </div>' +
-      '            <p class="at-china-callout-note" id="atChinaPaybackNote"></p>' +
-      '          </div>' +
+      /* RIGHT: LIVE SUMMARY */
+      '            <div class="at-summary">' +
+      '              <div class="at-hero-figure-block">' +
+      '                <span class="at-hero-kicker" id="atHeroKicker">Ориентировочный бюджет реализации</span>' +
+      '                <div class="at-hero-total" id="atHeroTotal">0 ₽</div>' +
+      '                <div class="at-hero-meta" id="atHeroMeta"></div>' +
+      '              </div>' +
 
-      '          <button type="button" class="at-btn-primary" id="atTransferToBriefBtn">Перенести расчёт в бриф →</button>' +
-      '          <p class="at-disclaimer" id="atCalcDisclaimer"></p>' +
-      '        </div>' +
+      '              <div class="at-breakdown">' +
+      '                <div class="at-breakdown-title">Структура бюджета · 7 статей (без резерва)</div>' +
+      '                <div id="atBreakdownList"></div>' +
+      '              </div>' +
 
-      '      </div>' +
-      '    </section>' +
+      '              <div class="at-services-block">' +
+      '                <div class="at-breakdown-title">Услуги студии CHAZI</div>' +
+      '                <div class="at-service-line">' +
+      '                  <span class="at-service-name"><strong>Дизайн-проект (ДП)</strong> · 7 000 ₽/м²</span>' +
+      '                  <span class="at-service-val" id="atDpTotal">0 ₽</span>' +
+      '                </div>' +
+      '                <div class="at-tranches">' +
+      '                  <div class="at-tranche-pill"><span>40% · ПР</span><strong id="atDpT1">0 ₽</strong></div>' +
+      '                  <div class="at-tranche-pill"><span>30% · 3D и 360°</span><strong id="atDpT2">0 ₽</strong></div>' +
+      '                  <div class="at-tranche-pill"><span>30% · Чертежи + А4</span><strong id="atDpT3">0 ₽</strong></div>' +
+      '                </div>' +
+      '                <div class="at-service-line">' +
+      '                  <span class="at-service-name"><strong>Комплектация (КМП)</strong> · 2 000 ₽/м²</span>' +
+      '                  <span class="at-service-val" id="atKmpTotal">0 ₽</span>' +
+      '                </div>' +
+      '                <div class="at-service-line">' +
+      '                  <span class="at-service-name"><strong>Авторский надзор (АН)</strong> · 4 выезда/мес</span>' +
+      '                  <span class="at-service-val">55 000–75 000 ₽/мес</span>' +
+      '                </div>' +
+      '              </div>' +
 
-      /* TAB 2: BRIEF — FULL-SCREEN 2-COLUMN LAYOUT */
-      '    <section class="at-panel" data-at-panel="brief">' +
-      '      <div class="at-brief-split">' +
+      '              <div class="at-china-callout" id="atChinaCallout">' +
+      '                <div class="at-china-callout-top">' +
+      '                  <span class="at-china-callout-label">Экономия через Китай</span>' +
+      '                  <span class="at-china-callout-val" id="atChinaSavedVal">0 ₽</span>' +
+      '                </div>' +
+      '                <p class="at-china-callout-note" id="atChinaPaybackNote"></p>' +
+      '              </div>' +
 
-      /* LEFT: 5-BLOCK NAV + LIVE SUMMARY */
-      '        <aside class="at-brief-nav-pane">' +
-      '          <div>' +
-      '            <div class="at-eyebrow">schema · chazi.brief.v1 · F2</div>' +
-      '            <h3 class="at-title" style="font-size:clamp(28px,2.4vw,38px); margin-bottom:18px;">Бриф <em>проекта</em></h3>' +
-      '            <nav class="at-brief-steps" aria-label="Блоки брифа">' +
-      '              <button type="button" class="at-step-link is-active" data-brief-jump="bfSec01"><span class="at-step-num">01</span><span>Контакт и объект</span></button>' +
-      '              <button type="button" class="at-step-link" data-brief-jump="bfSec02"><span class="at-step-num">02</span><span>Семья и образ жизни</span></button>' +
-      '              <button type="button" class="at-step-link" data-brief-jump="bfSec03"><span class="at-step-num">03</span><span>Функциональные зоны</span></button>' +
-      '              <button type="button" class="at-step-link" data-brief-jump="bfSec04"><span class="at-step-num">04</span><span>Стиль и атмосфера</span></button>' +
-      '              <button type="button" class="at-step-link" data-brief-jump="bfSec05"><span class="at-step-num">05</span><span>Услуги и бюджет</span></button>' +
-      '            </nav>' +
-      '          </div>' +
-
-      '          <div class="at-live-summary">' +
-      '            <div class="at-breakdown-title" style="margin-bottom:4px;">Живая сводка</div>' +
-      '            <div class="at-sum-row"><span>Площадь</span><strong id="atBriefSnapArea">215 м²</strong></div>' +
-      '            <div class="at-sum-row"><span>Класс</span><strong id="atBriefSnapTier">Бизнес</strong></div>' +
-      '            <div class="at-sum-row"><span>ДП · 7 000 ₽/м²</span><strong id="atBriefSnapDp">0 ₽</strong></div>' +
-      '            <div class="at-sum-row"><span>Оценка ремонта</span><strong id="atBriefSnapTotal">0 ₽</strong></div>' +
-      '            <div class="at-sum-row at-sum-row--walnut"><span>Экономия Китай</span><strong id="atBriefSnapChina">0 ₽</strong></div>' +
-      '            <div class="at-nav-actions" style="margin-top:14px;">' +
-      '              <button type="button" class="at-btn-ghost" id="atFillDemoBtn">Заполнить демо-примером</button>' +
-      '              <button type="button" class="at-btn-primary" id="atSidebarExportBtn">Скачать бриф .json</button>' +
+      '              <button type="button" class="at-btn-primary" id="atTransferToBriefBtn">Перенести расчёт в бриф →</button>' +
+      '              <p class="at-disclaimer" id="atCalcDisclaimer"></p>' +
       '            </div>' +
       '          </div>' +
-      '        </aside>' +
+      '        </section>' +
 
-      /* RIGHT: 5 BLOCKS FORM */
-      '        <div class="at-brief-form-pane" id="atBriefScrollPane">' +
-      '          <div class="at-brief-head">' +
+      /* TAB 2: BRIEF */
+      '        <section class="at-panel" data-at-panel="brief">' +
+      '          <div class="at-section-intro">' +
       '            <div>' +
-      '              <div class="at-eyebrow">Техническое задание · chazi.brief.v1</div>' +
-      '              <h2 class="at-title">Бриф-анкета <em>заказчика</em></h2>' +
-      '              <p class="at-subtitle">Заполните 5 блоков и скачайте готовый JSON-файл для импорта в систему управления Chazi Studio (sourceVariant: F2).</p>' +
+      '              <div class="at-eyebrow">schema · chazi.brief.v1 · variant F2</div>' +
+      '              <h2 class="at-title">Бриф-анкета <em>проекта</em></h2>' +
+      '              <p class="at-subtitle">Заполните 5 коротких блоков и скачайте готовый JSON-файл для мгновенного импорта в систему управления Chazi Studio.</p>' +
+      '            </div>' +
+      '            <div class="at-brief-toolbar">' +
+      '              <button type="button" class="at-btn-ghost" id="atFillDemoBtn">Заполнить демо-примером</button>' +
       '            </div>' +
       '          </div>' +
 
@@ -589,7 +559,7 @@
       '          <form class="at-brief-form" id="atBriefForm" novalidate>' +
 
       /* Block 1 */
-      '            <div class="at-brief-section" id="bfSec01">' +
+      '            <div class="at-brief-section">' +
       '              <div class="at-brief-sec-head">' +
       '                <span class="at-brief-sec-num">01</span>' +
       '                <h3 class="at-brief-sec-title">Контакт и объект</h3>' +
@@ -648,7 +618,7 @@
       '            </div>' +
 
       /* Block 2 */
-      '            <div class="at-brief-section" id="bfSec02">' +
+      '            <div class="at-brief-section">' +
       '              <div class="at-brief-sec-head">' +
       '                <span class="at-brief-sec-num">02</span>' +
       '                <h3 class="at-brief-sec-title">Семья и образ жизни</h3>' +
@@ -682,7 +652,7 @@
       '            </div>' +
 
       /* Block 3 */
-      '            <div class="at-brief-section" id="bfSec03">' +
+      '            <div class="at-brief-section">' +
       '              <div class="at-brief-sec-head">' +
       '                <span class="at-brief-sec-num">03</span>' +
       '                <h3 class="at-brief-sec-title">Функциональные зоны</h3>' +
@@ -724,7 +694,7 @@
       '            </div>' +
 
       /* Block 4 */
-      '            <div class="at-brief-section" id="bfSec04">' +
+      '            <div class="at-brief-section">' +
       '              <div class="at-brief-sec-head">' +
       '                <span class="at-brief-sec-num">04</span>' +
       '                <h3 class="at-brief-sec-title">Стиль и атмосфера</h3>' +
@@ -754,7 +724,7 @@
       '            </div>' +
 
       /* Block 5 */
-      '            <div class="at-brief-section" id="bfSec05">' +
+      '            <div class="at-brief-section" style="border-bottom:0; padding-bottom:10px;">' +
       '              <div class="at-brief-sec-head">' +
       '                <span class="at-brief-sec-num">05</span>' +
       '                <h3 class="at-brief-sec-title">Услуги и бюджет</h3>' +
@@ -783,7 +753,7 @@
       '                  </select>' +
       '                </div>' +
       '              </div>' +
-      '              <label class="at-toggle-card" for="bfChina" style="margin-bottom:20px;">' +
+      '              <label class="at-toggle-card" for="bfChina">' +
       '                <span class="at-toggle-info">' +
       '                  <span class="at-toggle-title">Прямой заказ мебели и света в Китае (−25–35%)</span>' +
       '                  <span class="at-toggle-desc">Включить расчёт прямой экономии в итоговый снимок брифа.</span>' +
@@ -793,7 +763,7 @@
       '                  <span class="at-switch-track"></span>' +
       '                </span>' +
       '              </label>' +
-      '              <div class="at-field" style="margin-bottom:20px;">' +
+      '              <div class="at-field">' +
       '                <span class="at-field-label">Необходимые услуги</span>' +
       '                <div class="at-chip-group">' + servicesHtml + '</div>' +
       '              </div>' +
@@ -804,17 +774,26 @@
       '            </div>' +
 
       /* Export Bar */
-      '            <div class="at-export-bar">' +
-      '              <p class="at-export-feedback" id="atExportFeedback">После заполнения обязательных полей (ФИО и телефон) бриф скачается в формате chazi.brief.v1 JSON.</p>' +
-      '              <button type="submit" class="at-btn-primary" id="atExportBtn">Скачать бриф .json (F2)</button>' +
+      '            <div>' +
+      '              <div class="at-export-bar">' +
+      '                <div class="at-export-stats">' +
+      '                  <div class="at-export-stat"><span>Площадь</span><strong id="atBriefSnapArea">215 м²</strong></div>' +
+      '                  <div class="at-export-stat"><span>Дизайн-проект</span><strong id="atBriefSnapDp">0 ₽</strong></div>' +
+      '                  <div class="at-export-stat"><span>Оценка ремонта</span><strong id="atBriefSnapTotal">0 ₽</strong></div>' +
+      '                  <div class="at-export-stat"><span>Экономия Китай</span><strong id="atBriefSnapChina">0 ₽</strong></div>' +
+      '                </div>' +
+      '                <div class="at-export-actions">' +
+      '                  <button type="submit" class="at-btn-primary" id="atDownloadBriefBtn">Скачать бриф (.json) для Chazi Studio</button>' +
+      '                </div>' +
+      '              </div>' +
+      '              <div class="at-export-feedback" id="atExportFeedback" role="status" aria-live="polite"></div>' +
       '            </div>' +
 
       '          </form>' +
-      '        </div>' +
+      '        </section>' +
 
       '      </div>' +
-      '    </section>' +
-
+      '    </div>' +
       '  </div>' +
       '</div>'
     );
@@ -823,17 +802,22 @@
   function buildCaseModalHTML() {
     return (
       '<div class="at-case-modal" role="dialog" aria-modal="true" aria-label="Детали проекта Chazi">' +
-      '  <header class="at-header">' +
-      '    <div class="at-brand">' +
-             MONOGRAM_SVG +
-      '      <span class="at-brand-text">' +
-      '        <span class="at-brand-name" id="atCaseHeaderTitle">ПРОЕКТ CHAZI</span>' +
-      '        <span class="at-brand-sub" id="atCaseHeaderCode">OBJ · 00</span>' +
-      '      </span>' +
+      '  <div class="at-backdrop" data-at-close-case></div>' +
+      '  <div class="at-shell">' +
+      '    <header class="at-header">' +
+      '      <div class="at-brand">' +
+               MONOGRAM_SVG +
+      '        <span class="at-brand-text">' +
+      '          <span class="at-brand-name" id="atCaseHeaderTitle">ПРОЕКТ CHAZI</span>' +
+      '          <span class="at-brand-sub" id="atCaseHeaderCode">OBJ · 00</span>' +
+      '        </span>' +
+      '      </div>' +
+      '      <button type="button" class="at-close-btn" data-at-close-case aria-label="Закрыть проект">✕</button>' +
+      '    </header>' +
+      '    <div class="at-body" id="atCaseScrollBody">' +
+      '      <div class="at-container" id="atCaseContent"></div>' +
       '    </div>' +
-      '    <button type="button" class="at-close-btn" data-at-close-case aria-label="Закрыть проект">✕</button>' +
-      '  </header>' +
-      '  <div class="at-case-scroll" id="atCaseScrollBody"></div>' +
+      '  </div>' +
       '</div>'
     );
   }
@@ -946,7 +930,7 @@
     if (chinaNoteEl) {
       var ratio = est.dpPaybackRatio > 0 ? est.dpPaybackRatio.toFixed(1) : '0.0';
       chinaNoteEl.textContent = est.chinaProcurement
-        ? 'Прямая экономия на мебели и свете перекрывает стоимость дизайн-проекта в ' + ratio + '× раза (класс «' + est.budgetTierLabel + '»).'
+        ? 'Прямая экономия на мебели и свете перекрывает стоимость дизайн-проекта в ' + ratio + '× раза (расчёт для класса «' + est.budgetTierLabel + '»).'
         : 'Тумблер выключен — показана полная стоимость без учёта прямых поставок. При включении возможна экономия ' + fmtRub(est.chinaSavingsRub) + ' (' + ratio + '× цены ДП).';
     }
 
@@ -997,12 +981,10 @@
     if (under100) under100.classList.toggle('is-visible', est.isUnder100);
 
     var a = overlayEl.querySelector('#atBriefSnapArea');
-    var tier = overlayEl.querySelector('#atBriefSnapTier');
     var dp = overlayEl.querySelector('#atBriefSnapDp');
     var tot = overlayEl.querySelector('#atBriefSnapTotal');
     var ch = overlayEl.querySelector('#atBriefSnapChina');
     if (a) a.textContent = fmtNum(area) + ' м²';
-    if (tier) tier.textContent = est.budgetTierLabel;
     if (dp) dp.textContent = fmtRub(est.dpTotalRub);
     if (tot) tot.textContent = fmtRub(est.estimatedRenovationTotalRub);
     if (ch) ch.textContent = fmtRub(est.chinaSavingsRub);
@@ -1144,6 +1126,8 @@
     overlayEl.querySelectorAll('[data-at-panel]').forEach(function (panel) {
       panel.classList.toggle('is-active', panel.getAttribute('data-at-panel') === activeTab);
     });
+    var scroller = overlayEl.querySelector('#atOverlayScrollBody');
+    if (scroller) scroller.scrollTop = 0;
   }
 
   function transferCalcToBrief() {
@@ -1211,7 +1195,7 @@
   }
 
   function handleBriefSubmit(ev) {
-    if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+    ev.preventDefault();
     readBriefFormToState();
 
     var name = String(briefState.client.fullName || '').trim();
@@ -1236,7 +1220,7 @@
     }
 
     var payload = c.buildBriefPayload(briefState, 'F2');
-    // Strictly enforce sourceVariant "F2" and write global BEFORE downloading Blob
+    // Double-guarantee strict sourceVariant "F2" and global exposure BEFORE download
     payload.sourceVariant = 'F2';
     global.__lastExportedBrief = payload;
 
@@ -1248,35 +1232,11 @@
   }
 
   /* ========================================================================
-     FULL-BLEED CASE MODAL RENDER
+     CASE MODAL RENDER
      ======================================================================== */
-
-  function selectCaseRender(caseItem, idx) {
-    if (!caseEl || !caseItem || !caseItem.renders.length) return;
-    var total = caseItem.renders.length;
-    currentRenderIdx = ((idx % total) + total) % total;
-    var r = caseItem.renders[currentRenderIdx];
-
-    var img = caseEl.querySelector('#atCaseHeroImg');
-    var cap = caseEl.querySelector('#atCaseHeroCaption');
-    var counter = caseEl.querySelector('#atCaseHeroIndex');
-    if (img) {
-      img.src = RENDERS_BASE + r.file;
-      img.alt = caseItem.title + ' — ' + r.caption;
-    }
-    if (cap) cap.textContent = r.caption;
-    if (counter) {
-      counter.textContent =
-        String(currentRenderIdx + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
-    }
-    caseEl.querySelectorAll('[data-case-render-idx]').forEach(function (t) {
-      t.classList.toggle('is-active', Number(t.getAttribute('data-case-render-idx')) === currentRenderIdx);
-    });
-  }
 
   function renderCaseContent(caseItem) {
     if (!caseEl || !caseItem) return;
-    currentRenderIdx = 0;
 
     var hTitle = caseEl.querySelector('#atCaseHeaderTitle');
     var hCode = caseEl.querySelector('#atCaseHeaderCode');
@@ -1292,8 +1252,8 @@
       chinaProcurement: true
     });
     var payback = est.dpPaybackRatio > 0 ? est.dpPaybackRatio.toFixed(1) : '2.5';
-    var firstRender = caseItem.renders[0];
 
+    var firstRender = caseItem.renders[0];
     var thumbsHtml = caseItem.renders
       .map(function (r, idx) {
         return (
@@ -1312,72 +1272,86 @@
       })
       .join('');
 
-    var scroller = caseEl.querySelector('#atCaseScrollBody');
-    if (!scroller) return;
+    var content = caseEl.querySelector('#atCaseContent');
+    if (!content) return;
 
-    scroller.innerHTML =
-      '<div class="at-case-hero-stage">' +
-      '  <img id="atCaseHeroImg" class="at-case-hero-img" src="' + escapeHtml(RENDERS_BASE + firstRender.file) + '" alt="' + escapeHtml(caseItem.title) + '">' +
-      '  <div class="at-case-hero-vignette"></div>' +
-      (caseItem.renders.length > 1
-        ? '<button type="button" class="at-case-arrow at-case-arrow--prev" data-case-nav="-1" aria-label="Предыдущий кадр">‹</button>' +
-          '<button type="button" class="at-case-arrow at-case-arrow--next" data-case-nav="1" aria-label="Следующий кадр">›</button>'
-        : '') +
-      '  <div class="at-case-hero-overlay">' +
-      '    <div>' +
-      '      <div class="at-eyebrow">' + escapeHtml(caseItem.code + ' · ' + caseItem.location) + '</div>' +
-      '      <h2 class="at-case-hero-title">' + escapeHtml(caseItem.title) + '</h2>' +
-      '    </div>' +
-      '    <div class="at-case-hero-caption">' +
-      '      <span id="atCaseHeroCaption">' + escapeHtml(firstRender.caption) + '</span>' +
-      '      <span id="atCaseHeroIndex">01 / ' + String(caseItem.renders.length).padStart(2, '0') + '</span>' +
-      '    </div>' +
+    content.innerHTML =
+      '<div class="at-section-intro">' +
+      '  <div>' +
+      '    <div class="at-eyebrow">' + escapeHtml(caseItem.code + ' · ' + caseItem.location) + '</div>' +
+      '    <h2 class="at-title">' + escapeHtml(caseItem.title) + '</h2>' +
       '  </div>' +
       '</div>' +
 
-      '<div class="at-case-thumbs">' + thumbsHtml + '</div>' +
+      '<div class="at-case-layout">' +
+      '  <div class="at-case-gallery">' +
+      '    <div class="at-case-hero-wrap">' +
+      '      <img id="atCaseHeroImg" class="at-case-hero-img" src="' + escapeHtml(RENDERS_BASE + firstRender.file) + '" alt="' + escapeHtml(caseItem.title) + '">' +
+      '      <div class="at-case-hero-caption">' +
+      '        <span id="atCaseHeroCaption">' + escapeHtml(firstRender.caption) + '</span>' +
+      '        <span id="atCaseHeroIndex">01 / ' + String(caseItem.renders.length).padStart(2, '0') + '</span>' +
+      '      </div>' +
+      '    </div>' +
+      '    <div class="at-case-thumbs">' + thumbsHtml + '</div>' +
+      '  </div>' +
 
-      '<div class="at-case-detail-split">' +
-      '  <div class="at-case-detail-left">' +
+      '  <div class="at-case-info">' +
       '    <div class="at-case-specs">' +
       '      <div class="at-case-spec"><span>Площадь</span><strong>' + fmtNum(caseItem.areaM2) + ' м²</strong></div>' +
       '      <div class="at-case-spec"><span>Тип объекта</span><strong>' + escapeHtml(caseItem.propertyTypeLabel) + '</strong></div>' +
       '      <div class="at-case-spec"><span>Класс</span><strong>' + escapeHtml(caseItem.budgetTierLabel) + '</strong></div>' +
       '      <div class="at-case-spec"><span>Срок реализации</span><strong>' + escapeHtml(caseItem.duration) + '</strong></div>' +
       '    </div>' +
-      '    <p class="at-case-task">' + escapeHtml(caseItem.summary) + '</p>' +
-      '    <div class="at-breakdown-title" style="margin-bottom:12px;">Палитра проекта</div>' +
-      '    <div class="at-case-palette">' + swatchesHtml + '</div>' +
-      '  </div>' +
 
-      '  <div class="at-case-detail-right">' +
+      '    <p class="at-case-task">' + escapeHtml(caseItem.summary) + '</p>' +
+
+      '    <div>' +
+      '      <div class="at-breakdown-title" style="margin-bottom:10px;">Палитра проекта</div>' +
+      '      <div class="at-case-palette">' + swatchesHtml + '</div>' +
+      '    </div>' +
+
       '    <div class="at-case-card">' +
       '      <span class="at-case-card-kicker">Приватный 3D-тур 360°</span>' +
       '      <h4 class="at-case-card-title">Погружение до начала ремонта</h4>' +
       '      <p>Для каждого проекта мы создаём интерактивный 3D-тур 360°. Приватные ссылки туров клиентов защищены и <strong>не публикуются на сайте</strong> — демонстрация доступна на личной встрече в студии.</p>' +
       '    </div>' +
+
       '    <div class="at-case-card at-case-card--china">' +
       '      <span class="at-case-card-kicker">Экономия через Китай · −25–35%</span>' +
       '      <h4 class="at-case-card-title">' + escapeHtml(fmtRub(est.chinaSavingsRub)) + ' · ' + escapeHtml(payback) + '× цены ДП</h4>' +
       '      <p>' + escapeHtml(caseItem.chinaNote) + '</p>' +
       '    </div>' +
+
       '    <button type="button" class="at-btn-primary" id="atCaseDiscussBtn">Обсудить похожий проект → открыть бриф</button>' +
       '  </div>' +
       '</div>';
 
-    scroller.querySelectorAll('[data-case-render-idx]').forEach(function (thumb) {
+    // Bind gallery thumb switching
+    content.querySelectorAll('[data-case-render-idx]').forEach(function (thumb) {
       thumb.addEventListener('click', function () {
-        selectCaseRender(caseItem, Number(thumb.getAttribute('data-case-render-idx')) || 0);
+        var idx = Number(thumb.getAttribute('data-case-render-idx')) || 0;
+        var r = caseItem.renders[idx];
+        if (!r) return;
+        var img = content.querySelector('#atCaseHeroImg');
+        var cap = content.querySelector('#atCaseHeroCaption');
+        var counter = content.querySelector('#atCaseHeroIndex');
+        if (img) {
+          img.src = RENDERS_BASE + r.file;
+          img.alt = caseItem.title + ' — ' + r.caption;
+        }
+        if (cap) cap.textContent = r.caption;
+        if (counter) {
+          counter.textContent =
+            String(idx + 1).padStart(2, '0') + ' / ' + String(caseItem.renders.length).padStart(2, '0');
+        }
+        content.querySelectorAll('[data-case-render-idx]').forEach(function (t) {
+          t.classList.toggle('is-active', t === thumb);
+        });
       });
     });
 
-    scroller.querySelectorAll('[data-case-nav]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        selectCaseRender(caseItem, currentRenderIdx + (Number(btn.getAttribute('data-case-nav')) || 1));
-      });
-    });
-
-    var discussBtn = scroller.querySelector('#atCaseDiscussBtn');
+    // Bind "Discuss similar project -> open brief"
+    var discussBtn = content.querySelector('#atCaseDiscussBtn');
     if (discussBtn) {
       discussBtn.addEventListener('click', function () {
         calcState.areaM2 = caseItem.areaM2;
@@ -1394,19 +1368,12 @@
 
         closeCase();
         openAtelier('brief');
-        setTransferBanner(
-          'Параметры подставлены по проекту «' +
-            caseItem.title +
-            '» (' +
-            caseItem.areaM2 +
-            ' м², ' +
-            caseItem.budgetTierLabel +
-            ').'
-        );
+        setTransferBanner('Параметры подставлены по проекту «' + caseItem.title + '» (' + caseItem.areaM2 + ' м², ' + caseItem.budgetTierLabel + ').');
       });
     }
 
-    scroller.scrollTop = 0;
+    var scroller = caseEl.querySelector('#atCaseScrollBody');
+    if (scroller) scroller.scrollTop = 0;
   }
 
   /* ========================================================================
@@ -1458,7 +1425,7 @@
   }
 
   /* ========================================================================
-     MOUNT & EVENTS
+     MOUNT & BIND EVENTS
      ======================================================================== */
 
   function mount() {
@@ -1490,27 +1457,6 @@
     caseEl.querySelectorAll('[data-at-close-case]').forEach(function (el) {
       el.addEventListener('click', closeCase);
     });
-
-    /* Brief 5-block sidebar navigation */
-    overlayEl.querySelectorAll('[data-brief-jump]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var targetId = btn.getAttribute('data-brief-jump');
-        var targetEl = overlayEl.querySelector('#' + targetId);
-        overlayEl.querySelectorAll('[data-brief-jump]').forEach(function (b) {
-          b.classList.toggle('is-active', b === btn);
-        });
-        if (targetEl && typeof targetEl.scrollIntoView === 'function') {
-          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-    });
-
-    var sidebarExportBtn = overlayEl.querySelector('#atSidebarExportBtn');
-    if (sidebarExportBtn) {
-      sidebarExportBtn.addEventListener('click', function () {
-        handleBriefSubmit(null);
-      });
-    }
 
     /* Calculator controls */
     var areaInput = overlayEl.querySelector('#atCalcAreaInput');
@@ -1598,6 +1544,7 @@
     mounted = true;
   }
 
+  /* Global delegation for [data-open-atelier], [data-open-case], and Escape */
   function bindGlobalListeners() {
     document.addEventListener('click', function (ev) {
       var target = ev.target;
@@ -1640,7 +1587,7 @@
   }
 
   /* Expose public API */
-  global.ChaziV3Atelier = {
+  global.ChaziV2Atelier = {
     open: openAtelier,
     close: closeAtelier,
     openCase: openCase,
