@@ -1,15 +1,19 @@
 /*
- * CHAZI Flagship v2 — Motion Engine
- * 7 selected animations:
- * 1. curtain-transition (#curtainTransition)
- * 2. split-text (SplitType + GSAP)
- * 3. clip-parallax (clip-path + ScrollTrigger)
- * 4. horizontal-gallery (Swiper)
+ * CHAZI Flagship V3 — Full-Bleed Motion Engine
+ * 7 selected animations (custom cursor disabled by spec):
+ * 1. curtain-transition (#curtainTransition with curtainTl.kill())
+ * 2. split-text (SplitType + GSAP with splitRevealEntries + checkSplitVisibility())
+ * 3. clip-parallax (clip-path + ScrollTrigger scrubbed parallax)
+ * 4. horizontal-gallery (Swiper 100vw, slidesPerView: 1.35 desktop)
  * 5. before-after-silk (gsap.quickTo)
- * 6. sticky-stack (position: sticky + GSAP scale)
+ * 6. sticky-stack (100vw x 100vh position: sticky + scale/dim)
  * 7. atelier-drawer (contract with atelier.js)
  *
- * Exports: window.ChaziV2Motion = { playCurtainTransition(onMidpoint), replayWelcome() }
+ * Exports: window.ChaziV3Motion = {
+ *   playCurtainTransition(onMidpoint), replayWelcome(),
+ *   stopScroll(), startScroll(), scrollTo(target, opts),
+ *   setMood(mood), showToast(message)
+ * }
  */
 (function (global) {
   'use strict';
@@ -17,8 +21,14 @@
   var lenisInstance = null;
   var welcomeTl = null;
   var curtainTl = null;
+  var curtainSafetyTimer = null;
   var splitRevealEntries = [];
   var heroRevealed = false;
+  var toastTimer = null;
+  var currentMood = 'evening';
+  var scrollbarUpdateFn = null;
+  var scrollbarHideTimer = null;
+
   var compareItems = [
     {
       title: 'ЖК Buona Fortuna · Гостиная',
@@ -26,7 +36,7 @@
       imgReal: 'assets/renders/render_01.jpg',
       slot3d: 'assets/cases/buona-fortuna-3d.jpg',
       slotReal: 'assets/cases/buona-fortuna-real.jpg',
-      caption: 'ЖК Buona Fortuna · Гостиная — демо-сравнение тоновой подачи с инерцией. Слоты data-slot-3d и data-slot-real подготовлены для замены на парные фото с объекта.'
+      caption: 'ЖК Buona Fortuna · Гостиная — демо-сравнение тоновой подачи с инерцией. Слоты data-slot-3d / data-slot-real готовы для парных фото с объекта.'
     },
     {
       title: 'Дом Бетал и Наташа · Столовая',
@@ -34,7 +44,7 @@
       imgReal: 'assets/renders/render_02.jpg',
       slot3d: 'assets/cases/betal-dining-3d.jpg',
       slotReal: 'assets/cases/betal-dining-real.jpg',
-      caption: 'Дом Бетал и Наташа · Столовая — демо-сравнение вечернего света и фактур. Слоты data-slot-3d и data-slot-real подготовлены для замены на реальные фото.'
+      caption: 'Дом Бетал и Наташа · Столовая — демо-сравнение вечернего света и фактур. Слоты data-slot-3d / data-slot-real подготовлены для замены на реальные фото.'
     },
     {
       title: 'Резиденция Гаунова Ф. · Гостиная',
@@ -42,7 +52,7 @@
       imgReal: 'assets/renders/render_03.jpg',
       slot3d: 'assets/cases/gaunova-living-3d.jpg',
       slotReal: 'assets/cases/gaunova-living-real.jpg',
-      caption: 'Резиденция Гаунова Ф. · Гостиная — демо-сравнение тёплой палитры. Слоты data-slot-3d и data-slot-real готовы к загрузке финальной фотосъёмки.'
+      caption: 'Резиденция Гаунова Ф. · Гостиная — демо-сравнение тёплой палитры. Слоты data-slot-3d / data-slot-real готовы к загрузке финальной фотосъёмки.'
     }
   ];
 
@@ -54,18 +64,107 @@
     return typeof global.ScrollTrigger !== 'undefined';
   }
 
+  function stopScroll() {
+    if (lenisInstance && typeof lenisInstance.stop === 'function') {
+      try { lenisInstance.stop(); } catch (_) {}
+    }
+  }
+
+  function startScroll() {
+    if (lenisInstance && typeof lenisInstance.start === 'function') {
+      try { lenisInstance.start(); } catch (_) {}
+    }
+  }
+
+  function scrollToTarget(target, opts) {
+    startScroll();
+    if (!target) return;
+    if (lenisInstance && typeof lenisInstance.scrollTo === 'function') {
+      try {
+        lenisInstance.scrollTo(target, Object.assign({ offset: 0 }, opts || {}));
+        return;
+      } catch (_) {}
+    }
+    if (typeof target === 'number') {
+      global.scrollTo({ top: target, behavior: opts && opts.immediate ? 'auto' : 'smooth' });
+    } else if (target && typeof target.scrollIntoView === 'function') {
+      target.scrollIntoView({ behavior: opts && opts.immediate ? 'auto' : 'smooth', block: 'start' });
+    }
+  }
+
+  function showToast(message) {
+    var el = document.getElementById('chaziToast');
+    if (!el || !message) return;
+    el.textContent = String(message);
+    el.classList.add('is-visible');
+    if (toastTimer) global.clearTimeout(toastTimer);
+    toastTimer = global.setTimeout(function () {
+      el.classList.remove('is-visible');
+    }, 3200);
+  }
+
+  function copyTextSafe(text) {
+    var val = String(text || '');
+    if (!val) return Promise.resolve(false);
+    if (global.navigator && global.navigator.clipboard && typeof global.navigator.clipboard.writeText === 'function') {
+      return global.navigator.clipboard.writeText(val).then(function () { return true; }, function () {
+        return fallbackCopyText(val);
+      });
+    }
+    return Promise.resolve(fallbackCopyText(val));
+  }
+
+  function fallbackCopyText(val) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = val;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return Boolean(ok);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function initCopyLinks() {
+    document.querySelectorAll('[data-copy-value]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var val = el.getAttribute('data-copy-value') || '';
+        copyTextSafe(val).then(function (ok) {
+          if (ok) {
+            showToast('Скопировано: ' + val);
+          }
+        });
+      });
+    });
+  }
+
+  /* Lenis smooth scroll synced with ScrollTrigger */
   function initLenis() {
     if (typeof global.Lenis === 'undefined') return;
     lenisInstance = new global.Lenis({
-      duration: 1.15,
+      duration: 1.1,
       easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); },
       smoothWheel: true,
-      touchMultiplier: 1.5
+      touchMultiplier: 1.35,
+      prevent: function (node) {
+        if (!node || typeof node.closest !== 'function') return false;
+        return Boolean(node.closest('[data-lenis-prevent], .at-overlay, .at-case-modal, .mobile-nav-drawer'));
+      }
     });
 
     if (hasScrollTrigger()) {
       lenisInstance.on('scroll', global.ScrollTrigger.update);
     }
+    lenisInstance.on('scroll', function () {
+      if (scrollbarUpdateFn) scrollbarUpdateFn(true);
+    });
 
     if (hasGsap()) {
       global.gsap.ticker.add(function (time) {
@@ -79,6 +178,111 @@
       }
       requestAnimationFrame(raf);
     }
+  }
+
+  /* Interactive custom F2 ★ scrollbar (#chaziScrollbar) */
+  function initCustomScrollbar() {
+    var root = document.getElementById('chaziScrollbar');
+    var track = root ? root.querySelector('.chazi-scrollbar__track') : null;
+    var thumb = document.getElementById('chaziScrollbarThumb');
+    if (!root || !track || !thumb) return;
+
+    function getMetrics() {
+      var viewH = global.innerHeight || document.documentElement.clientHeight || 1;
+      var docH = Math.max(
+        document.documentElement.scrollHeight || 0,
+        document.body ? document.body.scrollHeight : 0,
+        viewH
+      );
+      var maxScroll = Math.max(0, docH - viewH);
+      var trackH = track.clientHeight || viewH;
+      var thumbH = maxScroll <= 0 ? trackH : Math.max(46, Math.round((viewH / docH) * trackH));
+      var maxThumbTop = Math.max(0, trackH - thumbH);
+      var scrollY = global.scrollY || global.pageYOffset || document.documentElement.scrollTop || 0;
+      var progress = maxScroll > 0 ? Math.max(0, Math.min(1, scrollY / maxScroll)) : 0;
+      return { viewH: viewH, docH: docH, maxScroll: maxScroll, trackH: trackH, thumbH: thumbH, maxThumbTop: maxThumbTop, progress: progress };
+    }
+
+    function update(markScrolling) {
+      var m = getMetrics();
+      if (m.maxScroll <= 4) {
+        root.style.opacity = '0';
+        return;
+      }
+      root.style.opacity = '';
+      thumb.style.height = m.thumbH + 'px';
+      thumb.style.transform = 'translate3d(0, ' + Math.round(m.progress * m.maxThumbTop) + 'px, 0)';
+      if (markScrolling) {
+        root.classList.add('is-scrolling');
+        if (scrollbarHideTimer) global.clearTimeout(scrollbarHideTimer);
+        scrollbarHideTimer = global.setTimeout(function () {
+          root.classList.remove('is-scrolling');
+        }, 900);
+      }
+    }
+
+    scrollbarUpdateFn = update;
+
+    var dragging = false;
+    var dragStartY = 0;
+    var dragStartScroll = 0;
+
+    thumb.addEventListener('pointerdown', function (e) {
+      if (document.documentElement.classList.contains('chazi-v3-atelier-lock')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      dragging = true;
+      dragStartY = e.clientY;
+      dragStartScroll = global.scrollY || global.pageYOffset || 0;
+      root.classList.add('is-dragging');
+      if (thumb.setPointerCapture) {
+        try { thumb.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+    });
+
+    global.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var m = getMetrics();
+      if (m.maxThumbTop <= 0) return;
+      var dy = e.clientY - dragStartY;
+      var targetY = dragStartScroll + (dy / m.maxThumbTop) * m.maxScroll;
+      var clamped = Math.max(0, Math.min(m.maxScroll, targetY));
+      if (lenisInstance && typeof lenisInstance.scrollTo === 'function') {
+        lenisInstance.scrollTo(clamped, { immediate: true });
+      } else {
+        global.scrollTo(0, clamped);
+      }
+      update(true);
+    });
+
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false;
+      root.classList.remove('is-dragging');
+    }
+
+    global.addEventListener('pointerup', endDrag);
+    global.addEventListener('pointercancel', endDrag);
+
+    track.addEventListener('click', function (e) {
+      if (e.target === thumb) return;
+      var rect = track.getBoundingClientRect();
+      var m = getMetrics();
+      var clickPct = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
+      scrollToTarget(clickPct * m.maxScroll);
+    });
+
+    global.addEventListener('scroll', function () { update(true); }, { passive: true });
+    global.addEventListener('resize', function () { update(false); }, { passive: true });
+
+    if (typeof global.ResizeObserver === 'function' && document.body) {
+      try {
+        var ro = new global.ResizeObserver(function () { update(false); });
+        ro.observe(document.body);
+      } catch (_) {}
+    }
+
+    update(false);
   }
 
   function initHeaderScroll() {
@@ -102,6 +306,11 @@
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
       document.body.style.overflow = open ? 'hidden' : '';
+      if (open) {
+        stopScroll();
+      } else {
+        startScroll();
+      }
     }
 
     toggle.addEventListener('click', function () {
@@ -110,52 +319,95 @@
 
     drawer.querySelectorAll('a, button').forEach(function (el) {
       el.addEventListener('click', function () {
+        if (el.hasAttribute('data-toggle-mood')) return;
         setOpen(false);
       });
     });
   }
 
   function initSmoothAnchors() {
-    document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
-      anchor.addEventListener('click', function (e) {
-        var id = anchor.getAttribute('href');
-        if (!id || id === '#') return;
+    document.querySelectorAll('a[href^="#"], [data-scroll-to]').forEach(function (el) {
+      el.addEventListener('click', function (e) {
+        var id = el.getAttribute('data-scroll-to') || el.getAttribute('href');
+        if (!id || id === '#' || id.charAt(0) !== '#') return;
         var target = document.querySelector(id);
         if (!target) return;
         e.preventDefault();
-        if (lenisInstance) {
-          lenisInstance.scrollTo(target, { offset: -64 });
-        } else {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (global.ChaziV3Atelier) {
+          if (typeof global.ChaziV3Atelier.closeCase === 'function') global.ChaziV3Atelier.closeCase();
+          if (typeof global.ChaziV3Atelier.close === 'function') global.ChaziV3Atelier.close();
         }
+        scrollToTarget(target, { offset: 0 });
       });
     });
   }
 
-  /* 1. Hero lighting switch (Makhno Studio style: Вечер / День) */
+  /* Hero & Header lighting/theme switch: Вечер (Ночь) / День */
+  function applyMood(mood, persist) {
+    var next = mood === 'day' ? 'day' : 'evening';
+    currentMood = next;
+    var isDay = next === 'day';
+
+    document.body.classList.toggle('is-day', isDay);
+    document.body.classList.toggle('is-evening', !isDay);
+    document.documentElement.setAttribute('data-theme', next);
+
+    document.querySelectorAll('[data-set-mood]').forEach(function (btn) {
+      var active = btn.getAttribute('data-set-mood') === next;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    document.querySelectorAll('[data-hero-scene]').forEach(function (img) {
+      img.classList.toggle('is-active', img.getAttribute('data-hero-scene') === next);
+    });
+
+    document.querySelectorAll('[data-toggle-mood]').forEach(function (btn) {
+      btn.classList.toggle('is-day', isDay);
+      btn.setAttribute('aria-pressed', isDay ? 'true' : 'false');
+      var icon = btn.querySelector('.mood-toggle-btn__icon');
+      var label = btn.querySelector('.mood-toggle-btn__label');
+      if (icon) icon.textContent = isDay ? '☀' : '☾';
+      if (label) {
+        label.textContent = btn.classList.contains('mood-toggle-btn--mobile')
+          ? (isDay ? 'Режим: День' : 'Режим: Ночь')
+          : (isDay ? 'День' : 'Ночь');
+      }
+    });
+
+    if (persist) {
+      try {
+        global.localStorage.setItem('chazi_v3_mood', next);
+      } catch (_) {}
+    }
+    if (scrollbarUpdateFn) scrollbarUpdateFn(false);
+  }
+
   function initHeroMoodSwitch() {
-    var buttons = document.querySelectorAll('[data-set-mood]');
-    var imgs = document.querySelectorAll('[data-hero-scene]');
-    if (!buttons.length || !imgs.length) return;
+    var saved = 'evening';
+    try {
+      var stored = global.localStorage.getItem('chazi_v3_mood');
+      if (stored === 'day' || stored === 'evening') saved = stored;
+    } catch (_) {}
+    applyMood(saved, false);
 
-    buttons.forEach(function (btn) {
+    document.querySelectorAll('[data-set-mood]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var mood = btn.getAttribute('data-set-mood');
-        buttons.forEach(function (b) {
-          var active = b === btn;
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-pressed', active ? 'true' : 'false');
-        });
-        imgs.forEach(function (img) {
-          img.classList.toggle('is-active', img.getAttribute('data-hero-scene') === mood);
-        });
-        document.body.classList.toggle('is-day', mood === 'day');
-        document.body.classList.toggle('is-evening', mood !== 'day');
+        var mood = btn.getAttribute('data-set-mood') === 'day' ? 'day' : 'evening';
+        applyMood(mood, true);
+        showToast(mood === 'day' ? 'Включён дневной режим' : 'Включён вечерний (ночной) режим');
+      });
+    });
+
+    document.querySelectorAll('[data-toggle-mood]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var next = currentMood === 'day' ? 'evening' : 'day';
+        applyMood(next, true);
+        showToast(next === 'day' ? 'Включён дневной режим' : 'Включён вечерний (ночной) режим');
       });
     });
   }
 
-  /* Hero final reveal (guaranteed opacity: 1, y: 0) */
   function revealHeroInstant() {
     var items = document.querySelectorAll('.hero__title, [data-hero-reveal]');
     if (hasGsap()) {
@@ -183,20 +435,11 @@
     });
 
     if (heroTitle) {
-      var lines = heroTitle.querySelectorAll('.line');
-      if (lines.length) {
-        tl.fromTo(lines,
-          { yPercent: 105, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 0.72, stagger: 0.08, ease: 'power3.out' },
-          0
-        );
-      } else {
-        tl.fromTo(heroTitle,
-          { y: 24, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.65, ease: 'power3.out' },
-          0
-        );
-      }
+      tl.fromTo(heroTitle,
+        { y: 26, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.65, ease: 'power3.out' },
+        0
+      );
     }
 
     if (reveals.length) {
@@ -208,7 +451,7 @@
     }
   }
 
-  /* 2. Welcome Curtain (F2 ★) — total <= 1.8s */
+  /* 0. Welcome Curtain F2 ★ (clip-path reveal <= 1.7s) */
   function runWelcomeCurtain() {
     var curtain = document.getElementById('welcomeCurtain');
     var left = curtain ? curtain.querySelector('.welcome-panel--left') : null;
@@ -216,8 +459,23 @@
     var core = curtain ? curtain.querySelector('.welcome-core') : null;
     var counter = document.getElementById('welcomeCounter');
 
+    function finishWelcome() {
+      if (welcomeTl) {
+        welcomeTl.kill();
+        welcomeTl = null;
+      }
+      curtain.classList.add('is-done');
+      curtain.style.visibility = 'hidden';
+      curtain.style.pointerEvents = 'none';
+      revealHeroInstant();
+    }
+
     if (!curtain || !hasGsap()) {
-      if (curtain) curtain.classList.add('is-done');
+      if (curtain) {
+        curtain.classList.add('is-done');
+        curtain.style.visibility = 'hidden';
+        curtain.style.pointerEvents = 'none';
+      }
       revealHeroInstant();
       return;
     }
@@ -229,26 +487,23 @@
     curtain.classList.remove('is-done');
     curtain.style.visibility = 'visible';
     curtain.style.pointerEvents = 'all';
+    curtain.onclick = finishWelcome;
 
     var countObj = { val: 0 };
     if (counter) counter.textContent = '00';
 
-    global.gsap.set(left, { clipPath: 'inset(0 0% 0 0)', xPercent: 0 });
-    global.gsap.set(right, { clipPath: 'inset(0 0 0 0%)', xPercent: 0 });
+    global.gsap.set(left, { clipPath: 'inset(0 0% 0 0)' });
+    global.gsap.set(right, { clipPath: 'inset(0 0 0 0%)' });
     global.gsap.set(core, { opacity: 1, y: 0, scale: 1 });
 
     welcomeTl = global.gsap.timeline({
-      onComplete: function () {
-        curtain.classList.add('is-done');
-        curtain.style.visibility = 'hidden';
-        revealHeroInstant();
-      }
+      onComplete: finishWelcome
     });
 
     welcomeTl
       .to(countObj, {
         val: 100,
-        duration: 0.72,
+        duration: 0.62,
         ease: 'power2.inOut',
         onUpdate: function () {
           if (counter) {
@@ -260,27 +515,28 @@
       .to(core, {
         opacity: 0,
         y: -18,
-        duration: 0.28,
+        duration: 0.24,
         ease: 'power2.in'
-      }, 0.72)
+      }, 0.62)
       .to(left, {
         clipPath: 'inset(0 100% 0 0)',
-        duration: 0.68,
+        duration: 0.56,
         ease: 'power4.inOut'
-      }, 0.86)
+      }, 0.74)
       .to(right, {
         clipPath: 'inset(0 0 0 100%)',
-        duration: 0.68,
+        duration: 0.56,
         ease: 'power4.inOut'
-      }, 0.86)
+      }, 0.74)
       .add(function () {
         if (!heroRevealed) animateHeroIn();
-      }, 0.96);
+      }, 0.84);
 
-    // Safety fallback so hero is guaranteed visible in <= 1.8s
     global.setTimeout(function () {
-      revealHeroInstant();
-    }, 1780);
+      if (!curtain.classList.contains('is-done')) {
+        finishWelcome();
+      }
+    }, 1750);
   }
 
   function replayWelcome() {
@@ -293,7 +549,7 @@
     runWelcomeCurtain();
   }
 
-  /* 3. Curtain Transition (#curtainTransition) */
+  /* 1. Curtain Transition (#curtainTransition) — kills previous timeline before replay */
   function playCurtainTransition(onMidpoint) {
     var root = document.getElementById('curtainTransition');
     var topSlab = root ? root.querySelector('.curtain-slab--top') : null;
@@ -305,6 +561,10 @@
       return;
     }
 
+    if (curtainSafetyTimer) {
+      global.clearTimeout(curtainSafetyTimer);
+      curtainSafetyTimer = null;
+    }
     if (curtainTl) {
       curtainTl.kill();
       curtainTl = null;
@@ -315,52 +575,65 @@
     if (emblem) global.gsap.set(emblem, { opacity: 0, scale: 0.9 });
 
     root.classList.add('is-active');
-    curtainTl = global.gsap.timeline({
-      onComplete: function () {
-        root.classList.remove('is-active');
-        curtainTl = null;
+    root.style.pointerEvents = 'all';
+
+    function endCurtain() {
+      root.classList.remove('is-active');
+      root.style.pointerEvents = 'none';
+      curtainTl = null;
+      if (curtainSafetyTimer) {
+        global.clearTimeout(curtainSafetyTimer);
+        curtainSafetyTimer = null;
       }
+    }
+
+    curtainTl = global.gsap.timeline({
+      onComplete: endCurtain
     });
 
-    curtainTl.to([topSlab, bottomSlab], {
-      y: '0%',
-      duration: 0.42,
-      ease: 'power4.inOut'
-    }, 0)
-    .to(emblem, {
-      opacity: 1,
-      scale: 1,
-      duration: 0.24,
-      ease: 'power2.out'
-    }, 0.2)
-    .add(function () {
-      if (typeof onMidpoint === 'function') {
-        try {
-          onMidpoint();
-        } catch (err) {
-          console.error('ChaziV2Motion midpoint error:', err);
+    curtainTl
+      .to([topSlab, bottomSlab], {
+        y: '0%',
+        duration: 0.26,
+        ease: 'power3.inOut'
+      }, 0)
+      .to(emblem, {
+        opacity: 1,
+        scale: 1,
+        duration: 0.16,
+        ease: 'power2.out'
+      }, 0.1)
+      .add(function () {
+        if (typeof onMidpoint === 'function') {
+          try {
+            onMidpoint();
+          } catch (err) {
+            console.error('ChaziV3Motion midpoint error:', err);
+          }
         }
-      }
-    })
-    .to(emblem, {
-      opacity: 0,
-      scale: 0.92,
-      duration: 0.2,
-      ease: 'power2.in'
-    }, '+=0.06')
-    .to(topSlab, {
-      y: '-102%',
-      duration: 0.44,
-      ease: 'power4.inOut'
-    }, '<')
-    .to(bottomSlab, {
-      y: '102%',
-      duration: 0.44,
-      ease: 'power4.inOut'
-    }, '<');
+        root.style.pointerEvents = 'none';
+      })
+      .to(emblem, {
+        opacity: 0,
+        scale: 0.92,
+        duration: 0.16,
+        ease: 'power2.in'
+      }, '+=0.03')
+      .to(topSlab, {
+        y: '-102%',
+        duration: 0.28,
+        ease: 'power3.inOut'
+      }, '<')
+      .to(bottomSlab, {
+        y: '102%',
+        duration: 0.28,
+        ease: 'power3.inOut'
+      }, '<');
+
+    curtainSafetyTimer = global.setTimeout(endCurtain, 950);
   }
 
-  /* 4. SplitType + GSAP line reveals (guaranteed visible on scroll & programmatic scrollTo) */
+  /* 2. SplitType + GSAP with guaranteed visibility registry */
   function revealSplitEntry(entry) {
     if (!entry || entry.revealed) return;
     entry.revealed = true;
@@ -429,23 +702,23 @@
     checkSplitVisibility();
   }
 
-  /* 5. clip-path + ScrollTrigger parallax */
+  /* 3. clip-path + ScrollTrigger scrubbed parallax */
   function initClipParallax() {
     if (!hasGsap() || !hasScrollTrigger()) return;
 
-    document.querySelectorAll('[data-clip-parallax]').forEach(function (frame) {
-      var media = frame.querySelector('.approach-frame__media');
-      var img = frame.querySelector('img');
+    document.querySelectorAll('[data-clip-parallax]').forEach(function (spread) {
+      var media = spread.querySelector('.spread__media');
+      var img = media ? media.querySelector('img') : null;
       if (!media || !img) return;
 
       global.gsap.fromTo(media,
-        { clipPath: 'inset(10% 0% 10% 0%)' },
+        { clipPath: 'inset(6% 0% 6% 0%)' },
         {
           clipPath: 'inset(0% 0% 0% 0%)',
-          duration: 1.0,
+          duration: 0.95,
           ease: 'power3.out',
           scrollTrigger: {
-            trigger: frame,
+            trigger: spread,
             start: 'top 88%',
             once: true
           }
@@ -458,7 +731,7 @@
           yPercent: 8,
           ease: 'none',
           scrollTrigger: {
-            trigger: frame,
+            trigger: spread,
             start: 'top bottom',
             end: 'bottom top',
             scrub: true
@@ -468,7 +741,7 @@
     });
   }
 
-  /* 6. Sticky Stacking Cards scale */
+  /* 4. Full-Bleed Sticky Stack (100vw x 100vh) scale + dim */
   function initStickyStack() {
     if (!hasGsap() || !hasScrollTrigger()) return;
 
@@ -477,22 +750,37 @@
       var cards = global.gsap.utils.toArray('[data-stack-card]');
       cards.forEach(function (card, idx) {
         if (idx === cards.length - 1) return;
+        var nextCard = cards[idx + 1];
+        var dimLayer = card.querySelector('.stack-card__dim');
+
         global.gsap.to(card, {
           scale: 0.94,
-          opacity: 0.88,
           ease: 'none',
           scrollTrigger: {
-            trigger: cards[idx + 1],
-            start: 'top 78%',
-            end: 'top 24%',
+            trigger: nextCard,
+            start: 'top bottom',
+            end: 'top top',
             scrub: true
           }
         });
+
+        if (dimLayer) {
+          global.gsap.to(dimLayer, {
+            opacity: 0.42,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: nextCard,
+              start: 'top bottom',
+              end: 'top top',
+              scrub: true
+            }
+          });
+        }
       });
     });
   }
 
-  /* 7. Before / After Silk Curtain (gsap.quickTo) */
+  /* 5. Before / After Silk Curtain (gsap.quickTo) */
   function initBeforeAfterSilk() {
     var box = document.getElementById('silkCompare');
     var beforeLayer = document.getElementById('silkBeforeLayer');
@@ -517,7 +805,7 @@
     if (hasGsap() && typeof global.gsap.quickTo === 'function') {
       var proxy = { pct: 50 };
       quickPct = global.gsap.quickTo(proxy, 'pct', {
-        duration: 0.45,
+        duration: 0.42,
         ease: 'power3.out',
         onUpdate: function () {
           applyPct(proxy.pct);
@@ -538,6 +826,7 @@
 
     var dragging = false;
     box.addEventListener('pointerdown', function (e) {
+      if (e.target && e.target.closest && e.target.closest('.compare__tabs')) return;
       dragging = true;
       moveToClientX(e.clientX);
     });
@@ -545,6 +834,7 @@
       dragging = false;
     });
     box.addEventListener('pointermove', function (e) {
+      if (e.target && e.target.closest && e.target.closest('.compare__tabs')) return;
       if (e.pointerType === 'mouse' || dragging) {
         moveToClientX(e.clientX);
       }
@@ -587,7 +877,7 @@
     applyPct(50);
   }
 
-  /* 8. Horizontal Gallery (Swiper) */
+  /* 6. Horizontal Gallery (100vw Swiper, slidesPerView: 1.35 on desktop) */
   function initHorizontalGallery() {
     if (typeof global.Swiper === 'undefined') return;
     var el = document.getElementById('gallerySwiper');
@@ -598,11 +888,22 @@
     var nextBtn = document.getElementById('galleryNext');
 
     var swiper = new global.Swiper(el, {
-      slidesPerView: 'auto',
-      spaceBetween: 24,
-      speed: 750,
+      slidesPerView: 1.08,
+      spaceBetween: 0,
+      speed: 780,
+      parallax: true,
       grabCursor: true,
       keyboard: { enabled: true },
+      breakpoints: {
+        768: {
+          slidesPerView: 1.2,
+          spaceBetween: 0
+        },
+        1024: {
+          slidesPerView: 1.35,
+          spaceBetween: 0
+        }
+      },
       navigation: {
         prevEl: prevBtn,
         nextEl: nextBtn
@@ -616,6 +917,33 @@
         }
       }
     });
+
+    /* Click on gallery slide opens matching case (ignoring drags) */
+    el.querySelectorAll('.gallery-slide[data-gallery-case]').forEach(function (slide) {
+      var downX = 0;
+      var downY = 0;
+      slide.addEventListener('pointerdown', function (e) {
+        downX = e.clientX;
+        downY = e.clientY;
+      });
+      slide.addEventListener('click', function (e) {
+        var moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+        if (e.detail > 0 && moved > 10) return;
+        var caseId = slide.getAttribute('data-gallery-case');
+        if (caseId && global.ChaziV3Atelier && typeof global.ChaziV3Atelier.openCase === 'function') {
+          global.ChaziV3Atelier.openCase(caseId);
+        }
+      });
+      slide.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          var caseId = slide.getAttribute('data-gallery-case');
+          if (caseId && global.ChaziV3Atelier && typeof global.ChaziV3Atelier.openCase === 'function') {
+            global.ChaziV3Atelier.openCase(caseId);
+          }
+        }
+      });
+    });
   }
 
   function init() {
@@ -624,10 +952,12 @@
     }
 
     initLenis();
+    initCustomScrollbar();
     initHeaderScroll();
     initMobileMenu();
     initSmoothAnchors();
     initHeroMoodSwitch();
+    initCopyLinks();
     initSplitText();
     initClipParallax();
     initStickyStack();
@@ -642,9 +972,14 @@
     runWelcomeCurtain();
   }
 
-  global.ChaziV2Motion = {
+  global.ChaziV3Motion = {
     playCurtainTransition: playCurtainTransition,
-    replayWelcome: replayWelcome
+    replayWelcome: replayWelcome,
+    stopScroll: stopScroll,
+    startScroll: startScroll,
+    scrollTo: scrollToTarget,
+    setMood: function (mood) { applyMood(mood, true); },
+    showToast: showToast
   };
 
   if (document.readyState === 'loading') {

@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "chazi.direction.v3.1",
+  "version": "3.1",
+  "clonedFrom": "v3_fullbleed_f2",
+  "lockedAt": "2026-12-30T23:55:00Z",
+  "edition": "full-bleed-edge-to-edge-editable",
+  "improvementsV31": [
+    "Полноценный переключатель День / Ночь (Вечер): светлый архитектурный бетон #EDEAE4 в дневном режиме и глубокий графит #0D1013 в ночном, светлый дневной кадр render_12.jpg в Hero, синхронная кнопка в шапке и мобильном меню + localStorage",
+    "Кастомный архитектурный скроллбар F2 ★ вместо браузерного (тонкая ореховая планка с drag & click на главной странице + стилизованные скроллбары в Ателье и кейсах)",
+    "Исправленный скролл в Калькуляторе, Брифе и модалке кейса (Lenis stop/start + data-lenis-prevent + прямой scrollTo контейнера #atBriefScrollPane + scroll-spy шагов 01–05)",
+    "Все кнопки и интерактивные элементы приведены в рабочее состояние (Hero scroll-hint, filter-pill, строки тарифов, слайды галереи, копирование контактов, кнопка «Скопировать JSON», быстрая шторка-переход без залипания кликов)"
+  ],
+  "brand": {
+    "name": "CHAZI",
+    "fullName": "Студия частных интерьеров CHAZI",
+    "city": "г. Нальчик, КБР",
+    "region": "Нальчик / КБР / СКФО",
+    "website": "chazi.ru",
+    "monogram": "[CH] 100x100 exact geometry",
+    "wordmarkFont": "Montserrat",
+    "wordmarkLetterSpacing": "0.14em"
+  },
+  "layoutArchitecture": {
+    "mode": "full-bleed-100vw",
+    "narrowCenteredContainers": false,
+    "boxedCards": false,
+    "canvasBorderRadius": 0,
+    "canvasInlinePadding": 0,
+    "textOverlayInset": "clamp(20px, 3.2vw, 56px)",
+    "stickySceneSize": "100vw x 100vh",
+    "silkCompareSize": "100vw x 88vh",
+    "gallerySwiper": {
+      "width": "100vw",
+      "height": "76vh",
+      "desktopSlidesPerView": 1.35,
+      "parallax": true
+    },
+    "conditionsSplit": "45% / 55%"
+  },
+  "welcomeDirection": {
+    "id": "F2",
+    "featured": true,
+    "title": "F2 ★ Архитектурный занавес (Full-Bleed)",
+    "palette": {
+      "bgGraphite": "#0D1013",
+      "slate": "#2E3B46",
+      "walnut": "#B68B60",
+      "warmStone": "#EAE6DF"
+    },
+    "durationLimitSec": 1.7,
+    "hasReplayButton": true
+  },
+  "selectedAnimations": [
+    {
+      "id": "curtain-transition",
+      "title": "Кинематографичная шторка-переход",
+      "target": "#curtainTransition",
+      "cancelsPrevious": true
+    },
+    {
+      "id": "split-text",
+      "title": "Построчное и масочное раскрытие заголовков",
+      "engine": "SplitType + GSAP",
+      "guaranteedVisibilityRegistry": "splitRevealEntries + checkSplitVisibility()"
+    },
+    {
+      "id": "clip-parallax",
+      "title": "Раскрытие интерьеров через clip-path + глубинный параллакс",
+      "engine": "GSAP ScrollTrigger (scrub: true)"
+    },
+    {
+      "id": "horizontal-gallery",
+      "title": "Горизонтальная кинематографичная галерея портфолио",
+      "engine": "Swiper (100vw, slidesPerView: 1.35)"
+    },
+    {
+      "id": "before-after-silk",
+      "title": "Шёлковая шторка «3D-рендер ⇄ Реальность» с инерцией",
+      "engine": "gsap.quickTo"
+    },
+    {
+      "id": "sticky-stack",
+      "title": "Полноэкранный прилипающий стек сцен 100vw × 100vh",
+      "engine": "position: sticky + GSAP ScrollTrigger scale/dim"
+    },
+    {
+      "id": "atelier-drawer",
+      "title": "Полноэкранный «Ателье-оверлей» 100vw × 100vh",
+      "engine": "atelier.js"
+    }
+  ],
+  "excludedAnimations": [
+    "magnetic-cursor"
+  ],
+  "constraints": {
+    "minAreaM2": 100,
+    "noTablesOnLanding": true,
+    "privateClientVrLinksPublished": false,
+    "corsFreeFileProtocol": true,
+    "viewports": [
+      "1440x900",
+      "390x844"
+    ]
+  },
+  "contracts": {
+    "atelierTriggers": [
+      "data-open-atelier=\"calculator\"",
+      "data-open-atelier=\"brief\"",
+      "data-open-case=\"case-betal\"",
+      "data-open-case=\"case-buona\"",
+      "data-open-case=\"case-gaunova\"",
+      "data-open-case=\"case-afaunov\""
+    ],
+    "motionApi": "window.ChaziV3Motion = { playCurtainTransition(onMidpoint), replayWelcome() }",
+    "atelierApi": "window.ChaziV3Atelier = { open(tab), close(), openCase(caseId), closeCase() }"
+  }
+}
