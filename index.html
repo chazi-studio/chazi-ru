@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHAZI — Частные интерьеры полного цикла от 100 м² | Нальчик, КБР</title>
+  <meta name="description" content="Студия частных интерьеров CHAZI (Нальчик, КБР / СКФО). В жизни как на 3D. Full-bleed презентация полного цикла от 100 м², авторский надзор, комплектация с фабрик Китая −25–35%.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="vendor/swiper-bundle.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="atelier.css">
+</head>
+<body class="chazi-v3 is-evening">
+
+  <!-- =========================================================
+       WELCOME F2 ★ (#welcomeCurtain) — Edge-to-edge архитектурный занавес
+       ========================================================= -->
+  <div id="welcomeCurtain" class="welcome-curtain" aria-hidden="true">
+    <div class="welcome-panel welcome-panel--left"></div>
+    <div class="welcome-panel welcome-panel--right"></div>
+    <div class="welcome-core">
+      <div class="welcome-monogram">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4,4 H96 V96 H4 Z M8,8 V92 H92 V8 Z"/><rect x="21" y="21" width="4" height="58" fill="currentColor"/><rect x="21" y="21" width="33" height="4" fill="currentColor"/><rect x="50" y="21" width="4" height="11" fill="currentColor"/><rect x="21" y="75" width="33" height="4" fill="currentColor"/><rect x="50" y="68" width="4" height="11" fill="currentColor"/><rect x="50" y="39" width="4" height="22" fill="currentColor"/><rect x="50" y="48" width="29" height="4" fill="currentColor"/><rect x="75" y="21" width="4" height="58" fill="currentColor"/></svg>
+      </div>
+      <div class="welcome-wordmark">CHAZI</div>
+      <div class="welcome-meta">
+        <span class="welcome-line"></span>
+        <span class="welcome-caption">Архитектура тишины и света</span>
+        <span id="welcomeCounter" class="welcome-counter">00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       КИНЕМАТОГРАФИЧНАЯ ШТОРКА-ПЕРЕХОД (#curtainTransition)
+       ========================================================= -->
+  <div id="curtainTransition" class="curtain-transition" aria-hidden="true">
+    <div class="curtain-slab curtain-slab--top"></div>
+    <div class="curtain-slab curtain-slab--bottom"></div>
+    <div class="curtain-emblem">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4,4 H96 V96 H4 Z M8,8 V92 H92 V8 Z"/><rect x="21" y="21" width="4" height="58" fill="currentColor"/><rect x="21" y="21" width="33" height="4" fill="currentColor"/><rect x="50" y="21" width="4" height="11" fill="currentColor"/><rect x="21" y="75" width="33" height="4" fill="currentColor"/><rect x="50" y="68" width="4" height="11" fill="currentColor"/><rect x="50" y="39" width="4" height="22" fill="currentColor"/><rect x="50" y="48" width="29" height="4" fill="currentColor"/><rect x="75" y="21" width="4" height="58" fill="currentColor"/></svg>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       EDGE-TO-EDGE ПРОЗРАЧНАЯ ШАПКА
+       ========================================================= -->
+  <header id="siteHeader" class="site-header">
+    <a href="#top" class="brand-lockup" aria-label="CHAZI — наверх">
+      <span class="brand-lockup__mark">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4,4 H96 V96 H4 Z M8,8 V92 H92 V8 Z"/><rect x="21" y="21" width="4" height="58" fill="currentColor"/><rect x="21" y="21" width="33" height="4" fill="currentColor"/><rect x="50" y="21" width="4" height="11" fill="currentColor"/><rect x="21" y="75" width="33" height="4" fill="currentColor"/><rect x="50" y="68" width="4" height="11" fill="currentColor"/><rect x="50" y="39" width="4" height="22" fill="currentColor"/><rect x="50" y="48" width="29" height="4" fill="currentColor"/><rect x="75" y="21" width="4" height="58" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-lockup__word">CHAZI</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Основная навигация">
+      <a href="#projects">Проекты</a>
+      <a href="#compare">3D → Реальность</a>
+      <a href="#approach">Подход</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="btn-ghost" data-open-atelier="calculator">Рассчитать бюджет</button>
+      <button type="button" class="btn-primary" data-open-atelier="brief">Начать проект</button>
+      <button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Открыть меню" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Мобильный оверлей меню -->
+  <div id="mobileNavDrawer" class="mobile-nav-drawer" aria-hidden="true">
+    <nav class="mobile-nav-drawer__links" aria-label="Мобильное меню">
+      <a href="#projects">Проекты</a>
+      <a href="#compare">3D → Реальность</a>
+      <a href="#approach">Подход</a>
+      <a href="#gallery">Галерея</a>
+      <a href="#conditions">Условия 2027</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <div class="mobile-nav-drawer__actions">
+      <button type="button" class="btn-ghost" data-open-atelier="calculator">Рассчитать бюджет</button>
+      <button type="button" class="btn-primary" data-open-atelier="brief">Начать проект</button>
+    </div>
+  </div>
+
+  <main id="top" class="page-main">
+
+    <!-- =========================================================
+         0. FULL-BLEED HERO (100vw × 100vh)
+         ========================================================= -->
+    <section class="hero" aria-label="Главный экран">
+      <div class="hero__media">
+        <img
+          src="assets/renders/render_02.jpg"
+          alt="Вечерний интерьер столовой дома Бетал и Наташа — студия CHAZI"
+          class="hero__img hero__img--evening is-active"
+          data-hero-scene="evening"
+        >
+        <img
+          src="assets/renders/render_03.jpg"
+          alt="Дневной интерьер гостиной Гаунова Ф. — студия CHAZI"
+          class="hero__img hero__img--day"
+          data-hero-scene="day"
+        >
+        <div class="hero__scrim"></div>
+      </div>
+
+      <div class="hero__content">
+        <div class="hero__top-meta">
+          <span class="eyebrow">Студия частных интерьеров · Нальчик, КБР / СКФО</span>
+          <div class="hero__lighting-switch" role="group" aria-label="Сценарий освещения">
+            <button type="button" class="light-btn is-active" data-set-mood="evening" aria-pressed="true">Вечер</button>
+            <button type="button" class="light-btn" data-set-mood="day" aria-pressed="false">День</button>
+          </div>
+        </div>
+
+        <div class="hero__headline-wrap">
+          <h1 class="hero__title" data-split="lines">
+            В жизни как на 3D.<br>
+            <em>Архитектура тишины и&nbsp;света.</em>
+          </h1>
+          <p class="hero__subtitle" data-hero-reveal>
+            Частные интерьеры полного цикла от 100 м² · От бетонной коробки до заселения
+          </p>
+        </div>
+
+        <div class="hero__footer">
+          <div class="hero__cta-row" data-hero-reveal>
+            <button type="button" class="btn-primary btn-lg" data-open-atelier="brief">Начать проект →</button>
+            <button type="button" class="btn-ghost btn-lg" data-open-atelier="calculator">Рассчитать бюджет</button>
+          </div>
+
+          <div class="hero__utility" data-hero-reveal>
+            <button type="button" id="replayWelcomeBtn" class="replay-btn">
+              <span class="replay-btn__dot"></span>
+              Повторить вход
+            </button>
+            <span class="hero__scroll-hint">Листайте вниз ↓</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         1. SCROLLYTELLING МАНИФЕСТ И 4 ОПОРЫ (#approach, 100vw)
+         ========================================================= -->
+    <section id="approach" class="approach">
+      <div class="approach__manifesto">
+        <div class="approach__manifesto-top">
+          <span class="eyebrow">01 / Подход и философия</span>
+          <span class="approach__index-label">CHAZI · 4 опоры</span>
+        </div>
+        <h2 class="display-manifesto" data-split="lines">
+          Мы не рисуем картинки ради картинок. Мы проектируем дома, где свет, камень, орех и&nbsp;тишина совпадают с&nbsp;согласованным 3D до&nbsp;миллиметра.
+        </h2>
+        <p class="approach__lead">
+          Полный цикл от бетонной коробки до заселения: рабочие чертежи без двусмысленностей, авторский надзор по регламенту и прямые поставки мебели и света с фабрик Китая.
+        </p>
+      </div>
+
+      <!-- Разворот 1: Edge-to-edge сплит 55% / 45% -->
+      <article class="spread spread--split-left" data-clip-parallax>
+        <div class="spread__media">
+          <img
+            src="assets/renders/render_01.jpg"
+            alt="Гостиная ЖК Buona Fortuna — точность реализации по 3D"
+            loading="lazy"
+          >
+        </div>
+        <div class="spread__panel spread__panel--slate">
+          <div class="spread__top-line">
+            <span class="spread__num">I</span>
+            <span class="eyebrow">Опора 01 / 04</span>
+          </div>
+          <div class="spread__copy">
+            <h3 class="spread__title" data-split="lines">В жизни как на 3D</h3>
+            <p class="spread__desc">
+              Совпадение пропорций, сценариев освещения, выкрасов и тактильных фактур на объекте с согласованной визуализацией. Никаких случайных замен в процессе стройки.
+            </p>
+          </div>
+          <div class="spread__foot">
+            <span>ЖК Buona Fortuna · Гостиная</span>
+            <span>Авторский контроль</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Разворот 2: Full-bleed 100vw панорама без зазоров -->
+      <article class="spread spread--panorama" data-clip-parallax>
+        <div class="spread__media">
+          <img
+            src="assets/renders/render_04.jpg"
+            alt="Кухня-столовая Малышева Карина — рабочие чертежи и комплектация из Китая"
+            loading="lazy"
+          >
+          <div class="spread__scrim"></div>
+        </div>
+        <div class="spread__overlay">
+          <div class="spread__top-line">
+            <span class="spread__num">II — III</span>
+            <span class="eyebrow">Опоры 02–03 / 04</span>
+          </div>
+          <div class="spread__overlay-bottom">
+            <h3 class="spread__title spread__title--xl" data-split="lines">
+              Рабочие чертежи, Альбом мебели А4<br>и&nbsp;прямой заказ из&nbsp;Китая <em>−25–35%</em>
+            </h3>
+            <p class="spread__desc">
+              Строители получают однозначный комплект узлов без «угадайте по картинке», а корпусная и мягкая мебель, свет и сантехника заказываются напрямую у проверенных фабрик Китая с контролем цвета и сборки.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Разворот 3: Реверсивный сплит 45% / 55% -->
+      <article class="spread spread--split-right" data-clip-parallax>
+        <div class="spread__panel spread__panel--graphite">
+          <div class="spread__top-line">
+            <span class="spread__num">IV</span>
+            <span class="eyebrow">Опора 04 / 04</span>
+          </div>
+          <div class="spread__copy">
+            <h3 class="spread__title" data-split="lines">Приватный 3D-тур 360° до ремонта</h3>
+            <p class="spread__desc">
+              Вы проходите по будущему дому на телефоне или компьютере ещё до первого удара перфоратора — оцениваете масштаб, виды и вечерний свет.
+            </p>
+            <p class="spread__privacy">
+              Приватные ссылки 3D-туров 360° клиентов защищены и не привязаны к сайту. На витрине представлены только публичные материалы.
+            </p>
+          </div>
+          <div class="spread__foot">
+            <span>Дом Бетал и Наташа · Терраса</span>
+            <span>Приватность 100%</span>
+          </div>
+        </div>
+        <div class="spread__media">
+          <img
+            src="assets/renders/render_07.jpg"
+            alt="Терраса и бассейн дома Бетал и Наташа — приватный 3D-тур 360°"
+            loading="lazy"
+          >
+        </div>
+      </article>
+    </section>
+
+    <!-- =========================================================
+         2. ИЗБРАННЫЕ РЕЗИДЕНЦИИ (#projects) — Full-Bleed 100vw × 100vh Sticky Stack
+         ========================================================= -->
+    <section id="projects" class="projects">
+      <div class="projects__header">
+        <div>
+          <span class="eyebrow">02 / Избранные резиденции</span>
+          <h2 class="section-title" data-split="lines">Пространства с характером</h2>
+        </div>
+        <p class="section-note">
+          Частные дома и квартиры от 100 м² в Нальчике, КБР и СКФО. Каждая сцена занимает весь экран — откройте историю проекта в полноэкранном Ателье.
+        </p>
+      </div>
+
+      <div class="sticky-stack">
+        <!-- Сцена 1 -->
+        <article class="stack-card" data-stack-card style="--stack-index: 0;">
+          <div class="stack-card__media">
+            <img src="assets/renders/render_02.jpg" alt="Дом Бетал и Наташа — 340 м²" loading="lazy">
+            <div class="stack-card__scrim"></div>
+            <div class="stack-card__dim" aria-hidden="true"></div>
+          </div>
+          <div class="stack-card__overlay">
+            <div class="stack-card__meta">
+              <span>01 / 04</span>
+              <span>Частный дом · 340 м² · Нальчик</span>
+            </div>
+            <div class="stack-card__bottom">
+              <div class="stack-card__copy">
+                <h3 class="stack-card__title">Дом Бетал и Наташа</h3>
+                <p class="stack-card__desc">
+                  Глубокий графит, тёплый орех и сценографичный вечерний свет. Монументальная столовая с выходом на приватную террасу и бассейн.
+                </p>
+              </div>
+              <button type="button" class="btn-outline" data-open-case="case-betal">Открыть историю проекта →</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Сцена 2 -->
+        <article class="stack-card" data-stack-card style="--stack-index: 1;">
+          <div class="stack-card__media">
+            <img src="assets/renders/render_01.jpg" alt="ЖК Buona Fortuna — 215 м²" loading="lazy">
+            <div class="stack-card__scrim"></div>
+            <div class="stack-card__dim" aria-hidden="true"></div>
+          </div>
+          <div class="stack-card__overlay">
+            <div class="stack-card__meta">
+              <span>02 / 04</span>
+              <span>Апартаменты · 215 м² · Бизнес</span>
+            </div>
+            <div class="stack-card__bottom">
+              <div class="stack-card__copy">
+                <h3 class="stack-card__title">ЖК Buona Fortuna</h3>
+                <p class="stack-card__desc">
+                  Камерная гостиная в тёмной палитре со встроенными системами хранения, сложным архитектурным светом и мебелью из Китая.
+                </p>
+              </div>
+              <button type="button" class="btn-outline" data-open-case="case-buona">Открыть историю проекта →</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Сцена 3 -->
+        <article class="stack-card" data-stack-card style="--stack-index: 2;">
+          <div class="stack-card__media">
+            <img src="assets/renders/render_03.jpg" alt="Резиденция Гаунова Ф. — 185 м²" loading="lazy">
+            <div class="stack-card__scrim"></div>
+            <div class="stack-card__dim" aria-hidden="true"></div>
+          </div>
+          <div class="stack-card__overlay">
+            <div class="stack-card__meta">
+              <span>03 / 04</span>
+              <span>Квартира · 185 м² · Нальчик</span>
+            </div>
+            <div class="stack-card__bottom">
+              <div class="stack-card__copy">
+                <h3 class="stack-card__title">Резиденция Гаунова Ф.</h3>
+                <p class="stack-card__desc">
+                  Тёплая обволакивающая палитра, натуральный камень, тактильный текстиль и выверенная эргономика семейной гостиной и кухни.
+                </p>
+              </div>
+              <button type="button" class="btn-outline" data-open-case="case-gaunova">Открыть историю проекта →</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Сцена 4 -->
+        <article class="stack-card" data-stack-card style="--stack-index: 3;">
+          <div class="stack-card__media">
+            <img src="assets/renders/render_12.jpg" alt="Дом Мачраил Афаунов — 240 м²" loading="lazy">
+            <div class="stack-card__scrim"></div>
+            <div class="stack-card__dim" aria-hidden="true"></div>
+          </div>
+          <div class="stack-card__overlay">
+            <div class="stack-card__meta">
+              <span>04 / 04</span>
+              <span>Частный дом · 240 м² · КБР</span>
+            </div>
+            <div class="stack-card__bottom">
+              <div class="stack-card__copy">
+                <h3 class="stack-card__title">Дом Мачраил Афаунов</h3>
+                <p class="stack-card__desc">
+                  Светлая архитектурная оболочка, чистая геометрия гостиной и камерная библиотека с мебелью по авторскому Альбому А4.
+                </p>
+              </div>
+              <button type="button" class="btn-outline" data-open-case="case-afaunov">Открыть историю проекта →</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. «В ЖИЗНИ КАК НА 3D» (#compare) — Шёлковая шторка 100vw × 88vh
+         ========================================================= -->
+    <section id="compare" class="compare">
+      <div class="silk-compare" id="silkCompare" tabindex="0" aria-label="Сравнение 3D-рендера и реализации">
+        <div class="silk-compare__layer silk-compare__layer--after">
+          <img
+            id="compareImgReal"
+            src="assets/renders/render_01.jpg"
+            data-slot-real="assets/cases/buona-fortuna-real.jpg"
+            alt="Реализованный интерьер — атмосфера света и фактур"
+          >
+        </div>
+
+        <div class="silk-compare__layer silk-compare__layer--before" id="silkBeforeLayer">
+          <img
+            id="compareImg3d"
+            src="assets/renders/render_01.jpg"
+            data-slot-3d="assets/cases/buona-fortuna-3d.jpg"
+            alt="Согласованный 3D-рендер интерьера"
+          >
+        </div>
+
+        <!-- Плавающие элементы в углах поверх кадра -->
+        <div class="silk-ui silk-ui--top">
+          <div class="silk-ui__title">
+            <span class="eyebrow">03 / В жизни как на 3D</span>
+            <h2 class="silk-title" data-split="lines">Потяните шторку — почувствуйте совпадение</h2>
+          </div>
+
+          <div class="compare__tabs" role="tablist" aria-label="Выбор объекта сравнения">
+            <button type="button" class="compare-tab is-active" role="tab" aria-selected="true" data-compare-index="0">Buona Fortuna</button>
+            <button type="button" class="compare-tab" role="tab" aria-selected="false" data-compare-index="1">Бетал и Наташа</button>
+            <button type="button" class="compare-tab" role="tab" aria-selected="false" data-compare-index="2">Гаунова Ф.</button>
+          </div>
+        </div>
+
+        <div class="silk-ui silk-ui--bottom">
+          <div class="silk-badges-row">
+            <span class="silk-badge">3D-рендер</span>
+            <p id="compareCaption" class="compare__caption">
+              ЖК Buona Fortuna · Гостиная — демо-сравнение тоновой подачи с инерцией. Слоты <code>data-slot-3d</code> / <code>data-slot-real</code> готовы для парных фото с объекта.
+            </p>
+            <span class="silk-badge">Реальность · Атмосфера</span>
+          </div>
+        </div>
+
+        <div class="silk-handle" id="silkHandle" aria-hidden="true">
+          <span class="silk-handle__line"></span>
+          <span class="silk-handle__knob">⇄</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. ГОРИЗОНТАЛЬНАЯ ГАЛЕРЕЯ (#gallery) — 100vw Swiper
+         ========================================================= -->
+    <section id="gallery" class="gallery">
+      <div class="gallery__head">
+        <div>
+          <span class="eyebrow">04 / Галерея и комплектация из Китая</span>
+          <h2 class="section-title" data-split="lines">Детали, свет и мебель −25–35%</h2>
+        </div>
+        <div class="gallery__controls">
+          <span class="gallery__counter"><span id="galleryCurrent">01</span> / 08</span>
+          <div class="gallery__arrows">
+            <button type="button" class="circle-btn" id="galleryPrev" aria-label="Предыдущий слайд">←</button>
+            <button type="button" class="circle-btn" id="galleryNext" aria-label="Следующий слайд">→</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="swiper gallery-swiper" id="gallerySwiper">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide gallery-slide">
+            <div class="gallery-slide__media">
+              <img src="assets/renders/render_04.jpg" alt="Малышева Карина — кухня-столовая" data-swiper-parallax="18%" loading="lazy">
+              <div class="gallery-slide__scrim"></div>
+            </div>
+            <div class="gallery-slide__caption">
+              <span class="gallery-slide__num">01 · Кухня-столовая</span>
+              <h3>Малышева Карина</h3>
+              <p>Обеденная группа и архитектурный свет — прямой заказ с фабрик Китая −25–35%.</p>
+            </div>
+          </div>
+
+          <div class="swiper-slide gallery-slide">
+            <div class="gallery-slide__media">
+              <img src="assets/renders/render_05.jpg" alt="Карданова Ася — спальня" data-swiper-parallax="18%" loading="lazy">
+              <div class="gallery-slide__scrim"></div>
+            </div>
+            <div class="gallery-slide__caption">
+              <span class="gallery-slide__num">02 · Спальня</span>
+              <h3>Карданова Ася</h3>
+              <p>Мягкое изголовье, бра и текстиль — контроль оттенка и фактуры на фабрике.</p>
+            </div>
+          </div>
+
+          <div class="swiper-slide gallery-slide">
+            <div class="gallery-slide__media">
+              <img src="assets/renders/render_06.jpg" alt="Бетал и Наташа — ванная" data-swiper-parallax="18%" loading="lazy">
+              <div class="gallery-slide__scrim"></div>
+            </div>
+            <div class="gallery-slide__caption">
+              <span class="gallery-slide__num">03 · Ванная</span>
+              <h3>Бетал и Наташа</h3>
+              <p>Натуральный камень, встроенная сантехника и сценарная подсветка зеркал.</p>
+            </div>
+          </div>
+
+          <div class="swiper-slide gallery-slide">
+            <div class="gallery-slide__media">
+              <img src="assets/renders/render_08.jpg" alt="Гаунова Ф. — кухня" data-swiper-parallax="18%" loading="lazy">
+              <div class="gallery-slide__scrim"></div>
+            </div>
+            <div class="gallery-slide__caption">
+              <span class="gallery-slide__num">04 · Кухня</span>
+              <h3>Гаунова Ф.</h3>
+              <p>Остров и скрытые пеналы из Альбома мебели А4. Фурнитура и свет −25–35%.</p>
+            </div>
+          </div>
+
+          <div class="swiper-slide gallery-slide">
+            <div class="gallery-slide__media">
+              <img src="assets/renders/render_09.jpg" alt="Buona Fortuna — столовая" data-swiper-parallax="18%" loading="lazy">
+              <div class="gallery-slide__scrim"></div>
+            </div>
+            <div class="gallery-slide__caption">
+              <span class="gallery-slide__num">05 · Столовая</span>
+              <h3>ЖК Buona Fortuna</h3>
+              <p>Скульптурные стулья и подвесная люстра напрямую с производств Фошаня.</p>
+            </div>
+          </div>
+
+          <div class="swiper-slide gallery-slide">
+            <div class="gallery-slide__media">
+              <img src="assets/renders/render_10.jpg" alt="Ауля — гостиная" data-swiper-parallax="18%" loading="lazy">
+              <div class="gallery-slide__scrim"></div>
+            </div>
+            <div class="gallery-slide__caption">
+              <span class="gallery-slide__num">06 · Гостиная</span>
+              <h3>Ауля</h3>
+              <p>Светлая тактильная база и акцентная мягкая группа с фабрик Китая.</p>
+            </div>
+          </div>
+
+          <div class="swiper-slide gallery-slide">
+            <div class="gallery-slide__media">
+              <img src="assets/renders/render_11.jpg" alt="Гаунова Ф. — спальня" data-swiper-parallax="18%" loading="lazy">
+              <div class="gallery-slide__scrim"></div>
+            </div>
+            <div class="gallery-slide__caption">
+              <span class="gallery-slide__num">07 · Спальня</span>
+              <h3>Гаунова Ф.</h3>
+              <p>Прикроватные тумбы и камерный свет — экономия 25–35% на комплектации.</p>
+            </div>
+          </div>
+
+          <div class="swiper-slide gallery-slide">
+            <div class="gallery-slide__media">
+              <img src="assets/renders/render_14.jpg" alt="Мачраил Афаунов — библиотека" data-swiper-parallax="18%" loading="lazy">
+              <div class="gallery-slide__scrim"></div>
+            </div>
+            <div class="gallery-slide__caption">
+              <span class="gallery-slide__num">08 · Библиотека</span>
+              <h3>Мачраил Афаунов</h3>
+              <p>Корпусные стеллажи до потолка по рабочим чертежам и Альбому А4.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5. УСЛОВИЯ 2027 (#conditions) — Full-Bleed сплит 45% / 55%
+         ========================================================= -->
+    <section id="conditions" class="conditions">
+      <div class="conditions__media">
+        <img
+          src="assets/renders/render_11.jpg"
+          alt="Спальня Гаунова Ф. — условия работы студии CHAZI"
+          loading="lazy"
+        >
+      </div>
+
+      <div class="conditions__panel">
+        <div class="conditions__top">
+          <div>
+            <span class="eyebrow">05 / Условия 2027</span>
+            <h2 class="section-title" data-split="lines">Прозрачные правила работы</h2>
+          </div>
+          <span class="filter-pill">От 100 м²</span>
+        </div>
+
+        <div class="conditions-list">
+          <article class="condition-row">
+            <div class="condition-row__head">
+              <span class="condition-row__code">ДП</span>
+              <span class="condition-row__meta">40 / 30 / 30</span>
+            </div>
+            <h3 class="condition-row__price">7 000 ₽/м²</h3>
+            <p class="condition-row__desc">
+              Планировочное решение, фотореалистичный 3D и 3D-тур 360°, полный комплект рабочих чертежей и Альбом мебели А4.
+            </p>
+          </article>
+
+          <article class="condition-row">
+            <div class="condition-row__head">
+              <span class="condition-row__code">АН</span>
+              <span class="condition-row__meta">4 выезда · Вт / Чт</span>
+            </div>
+            <h3 class="condition-row__price">55 000–75 000 ₽/мес</h3>
+            <p class="condition-row__desc">
+              Контроль соответствия реализации чертежам и 3D, выкрасы на объекте, пакетный разбор вопросов прораба.
+            </p>
+          </article>
+
+          <article class="condition-row">
+            <div class="condition-row__head">
+              <span class="condition-row__code">КМП</span>
+              <span class="condition-row__meta">6 мес + Китай −25–35%</span>
+            </div>
+            <h3 class="condition-row__price">2 000 ₽/м²</h3>
+            <p class="condition-row__desc">
+              Сопровождение закупок чистовых материалов, света и мебели. Прямой заказ у проверенных фабрик Китая.
+            </p>
+          </article>
+        </div>
+
+        <div class="conditions-cta">
+          <p class="conditions-cta__note">
+            Для объектов до 100 м² доступна разовая консультация-аудит (15 000–25 000 ₽) с зачётом при переходе в проект.
+          </p>
+          <div class="conditions-cta__buttons">
+            <button type="button" class="btn-primary btn-lg" data-open-atelier="brief">Заполнить бриф →</button>
+            <button type="button" class="btn-ghost btn-lg" data-open-atelier="calculator">Рассчитать бюджет</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       6. МОНУМЕНТАЛЬНЫЙ FULL-BLEED ФУТЕР (#contacts, 100vw)
+       ========================================================= -->
+  <footer id="contacts" class="site-footer">
+    <div class="footer-meta-row">
+      <div class="footer-brand-mini">
+        <span class="brand-lockup__mark">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4,4 H96 V96 H4 Z M8,8 V92 H92 V8 Z"/><rect x="21" y="21" width="4" height="58" fill="currentColor"/><rect x="21" y="21" width="33" height="4" fill="currentColor"/><rect x="50" y="21" width="4" height="11" fill="currentColor"/><rect x="21" y="75" width="33" height="4" fill="currentColor"/><rect x="50" y="68" width="4" height="11" fill="currentColor"/><rect x="50" y="39" width="4" height="22" fill="currentColor"/><rect x="50" y="48" width="29" height="4" fill="currentColor"/><rect x="75" y="21" width="4" height="58" fill="currentColor"/></svg>
+        </span>
+        <span class="footer-tagline">Частные интерьеры полного цикла от 100 м². В жизни как на 3D.</span>
+      </div>
+
+      <div class="footer-cols">
+        <div class="footer-col">
+          <span class="eyebrow">Связь</span>
+          <a href="tel:+79034948797">+7 (903) 494-87-97</a>
+          <a href="mailto:chaziban@mail.ru">chaziban@mail.ru</a>
+          <a href="https://t.me/chazikardanova" target="_blank" rel="noopener noreferrer">@chazikardanova</a>
+        </div>
+
+        <div class="footer-col">
+          <span class="eyebrow">География</span>
+          <span>г. Нальчик, КБР / СКФО</span>
+          <span>chazi.ru</span>
+          <button type="button" class="footer-link-btn" data-open-atelier="brief">Начать проект →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-monument" aria-hidden="true">CHAZI</div>
+
+    <div class="footer-bottom">
+      <span>© 2026–2027 Студия частных интерьеров CHAZI (Дзамихова Чазибан Анатольевна)</span>
+      <span>Приватные 3D-туры клиентов защищены</span>
+    </div>
+  </footer>
+
+  <!-- Корневые контейнеры для atelier.js -->
+  <div id="atelierOverlayRoot"></div>
+  <div id="caseModalRoot"></div>
+
+  <!-- Строгий порядок подключения локальных скриптов (без CORS по file:///) -->
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/ScrollTrigger.min.js"></script>
+  <script src="vendor/lenis.min.js"></script>
+  <script src="vendor/split-type.min.js"></script>
+  <script src="vendor/swiper-bundle.min.js"></script>
+  <script src="shared/chazi-core.js"></script>
+  <script src="data/renders-manifest.js"></script>
+  <script src="atelier.js"></script>
+  <script src="motion.js"></script>
+</body>
+</html>
