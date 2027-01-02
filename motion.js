@@ -773,13 +773,15 @@
     });
   }
 
-  /* 4. Full-Bleed Sticky Stack (100vw x 100vh) scale + dim */
+  /* 4. Full-Bleed Sticky Stack (100vw x 100vh) scale + dim — desktop AND mobile */
   function initStickyStack() {
     if (!hasGsap() || !hasScrollTrigger()) return;
 
+    var cards = global.gsap.utils.toArray('[data-stack-card]');
+    if (!cards.length) return;
+
     var mm = global.gsap.matchMedia();
     mm.add('(min-width: 981px)', function () {
-      var cards = global.gsap.utils.toArray('[data-stack-card]');
       cards.forEach(function (card, idx) {
         if (idx === cards.length - 1) return;
         var nextCard = cards[idx + 1];
@@ -799,6 +801,39 @@
         if (dimLayer) {
           global.gsap.to(dimLayer, {
             opacity: 0.42,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: nextCard,
+              start: 'top bottom',
+              end: 'top top',
+              scrub: true
+            }
+          });
+        }
+      });
+    });
+
+    mm.add('(max-width: 980px)', function () {
+      cards.forEach(function (card, idx) {
+        if (idx === cards.length - 1) return;
+        var nextCard = cards[idx + 1];
+        var dimLayer = card.querySelector('.stack-card__dim');
+
+        global.gsap.to(card, {
+          scale: 0.95,
+          yPercent: -2,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: nextCard,
+            start: 'top bottom',
+            end: 'top top',
+            scrub: true
+          }
+        });
+
+        if (dimLayer) {
+          global.gsap.to(dimLayer, {
+            opacity: 0.45,
             ease: 'none',
             scrollTrigger: {
               trigger: nextCard,
@@ -858,33 +893,79 @@
 
     var dragging = false;
     var activePointerId = null;
+    var touchState = null; // { pointerId, startX, startY, mode: 'pending'|'horizontal'|'vertical' }
 
-    box.addEventListener('pointerdown', function (e) {
-      if (e.target && e.target.closest && e.target.closest('.compare__tabs')) return;
-      dragging = true;
-      activePointerId = e.pointerId;
-      if (box.setPointerCapture && e.pointerId !== undefined) {
-        try { box.setPointerCapture(e.pointerId); } catch (_) {}
+    function capturePointer(target, pointerId) {
+      if (target && target.setPointerCapture && pointerId !== undefined && pointerId !== null) {
+        try { target.setPointerCapture(pointerId); } catch (_) {}
       }
-      moveToClientX(e.clientX);
-    });
+    }
 
-    function releaseDrag(e) {
-      if (!dragging) return;
-      dragging = false;
+    function releaseDrag() {
       if (box.releasePointerCapture && activePointerId !== null) {
         try { box.releasePointerCapture(activePointerId); } catch (_) {}
       }
+      if (handle.releasePointerCapture && activePointerId !== null) {
+        try { handle.releasePointerCapture(activePointerId); } catch (_) {}
+      }
+      dragging = false;
       activePointerId = null;
+      touchState = null;
     }
+
+    box.addEventListener('pointerdown', function (e) {
+      if (e.target && e.target.closest && e.target.closest('.compare__tabs')) return;
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+        // On touch devices, do NOT hijack vertical page scrolling!
+        touchState = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          mode: 'pending'
+        };
+        dragging = false;
+        return;
+      }
+      dragging = true;
+      activePointerId = e.pointerId;
+      capturePointer(box, e.pointerId);
+      moveToClientX(e.clientX);
+    });
 
     global.addEventListener('pointerup', releaseDrag);
     global.addEventListener('pointercancel', releaseDrag);
     box.addEventListener('pointerup', releaseDrag);
     box.addEventListener('pointercancel', releaseDrag);
+    handle.addEventListener('pointerup', releaseDrag);
+    handle.addEventListener('pointercancel', releaseDrag);
 
     box.addEventListener('pointermove', function (e) {
       if (e.target && e.target.closest && e.target.closest('.compare__tabs')) return;
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+        if (dragging && activePointerId === e.pointerId) {
+          if (e.cancelable) e.preventDefault();
+          moveToClientX(e.clientX);
+          return;
+        }
+        if (!touchState || touchState.pointerId !== e.pointerId) return;
+        if (touchState.mode === 'vertical') return;
+        if (touchState.mode === 'pending') {
+          var dx = e.clientX - touchState.startX;
+          var dy = e.clientY - touchState.startY;
+          if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+          if (Math.abs(dx) > Math.abs(dy) * 1.35) {
+            touchState.mode = 'horizontal';
+            dragging = true;
+            activePointerId = e.pointerId;
+            capturePointer(box, e.pointerId);
+            if (e.cancelable) e.preventDefault();
+            moveToClientX(e.clientX);
+          } else {
+            touchState.mode = 'vertical';
+          }
+        }
+        return;
+      }
       if (dragging || e.pointerType === 'mouse') {
         moveToClientX(e.clientX);
       }
@@ -893,10 +974,17 @@
     handle.addEventListener('pointerdown', function (e) {
       e.stopPropagation();
       dragging = true;
+      touchState = null;
       activePointerId = e.pointerId;
-      if (box.setPointerCapture && e.pointerId !== undefined) {
-        try { box.setPointerCapture(e.pointerId); } catch (_) {}
-      }
+      capturePointer(handle, e.pointerId);
+      if (e.cancelable) e.preventDefault();
+      moveToClientX(e.clientX);
+    });
+
+    handle.addEventListener('pointermove', function (e) {
+      if (!dragging || activePointerId !== e.pointerId) return;
+      e.stopPropagation();
+      if (e.cancelable) e.preventDefault();
       moveToClientX(e.clientX);
     });
 

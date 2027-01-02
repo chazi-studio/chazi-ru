@@ -1,9 +1,14 @@
 {
-  "schemaVersion": "chazi.direction.v3.2",
-  "version": "3.2",
-  "clonedFrom": "f2-architectural/v3.1_fullbleed_f2",
-  "lockedAt": "2026-12-31T01:45:00Z",
+  "schemaVersion": "chazi.direction.v3.3",
+  "version": "3.3",
+  "clonedFrom": "f2-architectural/v3.2_fullbleed_f2",
+  "lockedAt": "2027-01-02T13:35:00Z",
   "edition": "full-bleed-edge-to-edge-editable",
+  "improvementsV33": [
+    "Мобильная адаптация Брифа и Калькулятора под вертикальный экран 390px: minmax(0, 1fr) в CSS Grid, min-width: 0 на всех панелях и полях, переносимые компактные шаги 01–05 без горизонтального обрезания и переполнения",
+    "Анимация Избранных проектов (Sticky Stack) в мобильной версии: position: sticky; top: 0; height: 100svh и GSAP ScrollTrigger scale/dim/yPercent на всех экранах",
+    "Умная мобильная шторка #silkCompare: touch-action: pan-y на контейнере (не перехватывает вертикальный скролл), 44px зона захвата на #silkHandle (touch-action: none), определение направления свайпа для touch/pen"
+  ],
   "improvementsV32": [
     "#1 Скролл работает по всей странице (не только над шапкой): устранена блокировка колеса/Lenis, #chaziScrollbar не перекрывает контент и плавно таскается мышью",
     "#2 Удалён блок .hero__lighting-switch («Вечер / День») из Hero; оставлен только переключатель с inline-SVG иконками Луны/Солнца #headerMoodToggle в шапке строго одной высоты (42px) с кнопками CTA",

@@ -1016,7 +1016,7 @@ button {
   border-radius: 0;
   overflow: hidden;
   user-select: none;
-  touch-action: none;
+  touch-action: pan-y;
   cursor: ew-resize;
   background: var(--bg-deep);
   outline: none;
@@ -1162,23 +1162,28 @@ body.is-day .compare__caption code {
   bottom: 0;
   left: 50%;
   z-index: 7;
-  width: 0;
-  pointer-events: none;
+  width: 44px;
+  margin-left: -22px;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: ew-resize;
 }
 
 .silk-handle__line {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: -1px;
+  left: 50%;
+  margin-left: -1px;
   width: 2px;
   background: #B68B60;
+  pointer-events: none;
 }
 
 .silk-handle__knob {
   position: absolute;
   top: 50%;
-  left: 0;
+  left: 50%;
   transform: translate(-50%, -50%);
   width: 52px;
   height: 52px;
@@ -1192,6 +1197,7 @@ body.is-day .compare__caption code {
   font-size: 18px;
   backdrop-filter: blur(8px);
   pointer-events: auto;
+  touch-action: none;
   cursor: ew-resize;
   transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
 }
@@ -1646,9 +1652,27 @@ body.is-day .compare__caption code {
   }
 
   .stack-card {
-    position: relative;
-    height: 82vh;
-    min-height: 500px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    min-height: 560px;
+  }
+
+  .stack-card__overlay {
+    padding: 86px var(--inset) 28px;
+  }
+
+  .stack-card__title {
+    font-size: clamp(32px, 9vw, 48px);
+  }
+
+  .stack-card__bottom {
+    gap: 18px;
+  }
+
+  .stack-card__bottom .btn-outline {
+    width: 100%;
   }
 
   .silk-compare {
