@@ -26,7 +26,7 @@
   var splitRevealEntries = [];
   var heroRevealed = false;
   var toastTimer = null;
-  var currentMood = 'evening';
+  var currentMood = 'day';
   var scrollbarUpdateFn = null;
   var scrollbarHideTimer = null;
 
@@ -161,8 +161,9 @@
         touchMultiplier: 1.35,
         prevent: function (node) {
           if (document.documentElement.classList.contains('chazi-v3-atelier-lock')) return true;
-          if (!node || typeof node.closest !== 'function') return false;
-          return Boolean(node.closest('[data-lenis-prevent], .at-overlay, .at-case-modal, .mobile-nav-drawer'));
+          var el = node && node.nodeType === 1 ? node : (node && node.parentElement ? node.parentElement : null);
+          if (!el || typeof el.closest !== 'function') return false;
+          return Boolean(el.closest('[data-lenis-prevent], .at-overlay, .at-case-modal, .kw-lightbox, .mobile-nav-drawer'));
         }
       });
     } catch (_) {
@@ -408,16 +409,16 @@
 
     if (persist) {
       try {
-        global.localStorage.setItem('chazi_v3_mood', next);
+        global.localStorage.setItem('chazi_v35_mood', next);
       } catch (_) {}
     }
     if (scrollbarUpdateFn) scrollbarUpdateFn(false);
   }
 
   function initHeroMoodSwitch() {
-    var saved = 'evening';
+    var saved = 'day';
     try {
-      var stored = global.localStorage.getItem('chazi_v3_mood');
+      var stored = global.localStorage.getItem('chazi_v35_mood');
       if (stored === 'day' || stored === 'evening') saved = stored;
     } catch (_) {}
     applyMood(saved, false);

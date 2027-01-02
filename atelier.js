@@ -466,7 +466,7 @@
 
     return (
       '<div class="at-overlay" role="dialog" aria-modal="true" aria-label="Ателье Chazi — Калькулятор и Бриф" data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch>' +
-      '  <header class="at-header">' +
+      '  <header class="at-header" data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch>' +
       '    <a href="#top" class="at-brand" data-at-close-overlay>' +
              MONOGRAM_SVG +
       '      <span class="at-brand-text">' +
@@ -485,7 +485,7 @@
       '    <button type="button" class="at-close-btn" data-at-close-overlay aria-label="Закрыть">✕</button>' +
       '  </header>' +
 
-      '  <div class="at-body">' +
+      '  <div class="at-body" data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch>' +
 
       /* TAB 1: CALCULATOR — 50vw / 50vw FULL-HEIGHT ARCHITECTURAL SPLIT */
       '    <section class="at-panel is-active" data-at-panel="calculator" data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch>' +

@@ -1,9 +1,20 @@
 {
-  "schemaVersion": "chazi.direction.v3.3",
-  "version": "3.3",
-  "clonedFrom": "f2-architectural/v3.2_fullbleed_f2",
-  "lockedAt": "2027-01-02T13:35:00Z",
+  "schemaVersion": "chazi.direction.v3.5",
+  "version": "3.5",
+  "clonedFrom": "f2-architectural/v3.4_fullbleed_f2",
+  "defaultTheme": "day",
+  "lockedAt": "2027-01-02T13:58:00Z",
   "edition": "full-bleed-edge-to-edge-editable",
+  "improvementsV35": [
+    "Дневная тема (body.is-day, светлый архитектурный бетон #EDEAE4 + дневной кадр render_12.jpg) установлена по умолчанию при загрузке сайта",
+    "Используется отдельный ключ localStorage 'chazi_v35_mood', чтобы старое значение 'evening' из прошлых версий не перебивало новый дефолт 'day'",
+    "В подвале обновлена подпись актуальной версии сайта: «Версия сайта: v3.5 · F2 ★»"
+  ],
+  "improvementsV34": [
+    "Исправлен скролл пальцами (touch) в мобильных Брифе и Калькуляторе: overflow-x: clip и overflow-y: visible с overscroll-behavior: auto на вложенных панелях (единственный скролл-контейнер — .at-panel с touch-action: pan-y), touch-action: pan-x на .at-range",
+    "Улучшен prevent в Lenis: всегда пропускать касания при открытом оверлее (.chazi-v3-atelier-lock) и корректно обрабатывать текстовые узлы (nodeType !== 1)",
+    "В подвале сайта подпись «Приватные 3D-туры клиентов защищены» заменена на актуальную версию сайта «Версия сайта: v3.4 · F2 ★»"
+  ],
   "improvementsV33": [
     "Мобильная адаптация Брифа и Калькулятора под вертикальный экран 390px: minmax(0, 1fr) в CSS Grid, min-width: 0 на всех панелях и полях, переносимые компактные шаги 01–05 без горизонтального обрезания и переполнения",
     "Анимация Избранных проектов (Sticky Stack) в мобильной версии: position: sticky; top: 0; height: 100svh и GSAP ScrollTrigger scale/dim/yPercent на всех экранах",

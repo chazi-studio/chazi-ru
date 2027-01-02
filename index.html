@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="atelier.css">
 </head>
-<body class="chazi-v3 is-evening">
+<body class="chazi-v3 is-day">
 
   <!-- =========================================================
        WELCOME F2 ★ (#welcomeCurtain) — Edge-to-edge архитектурный занавес
@@ -65,12 +65,12 @@
     </nav>
 
     <div class="header-actions">
-      <button type="button" id="headerMoodToggle" class="mood-toggle-btn" data-toggle-mood aria-label="Переключить режим День / Ночь" aria-pressed="false" title="Переключить режим День / Ночь">
+      <button type="button" id="headerMoodToggle" class="mood-toggle-btn is-day" data-toggle-mood aria-label="Переключить режим День / Ночь" aria-pressed="true" title="Переключить режим День / Ночь">
         <span class="mood-toggle-btn__icon" aria-hidden="true">
           <svg class="mood-icon mood-icon--moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           <svg class="mood-icon mood-icon--sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
         </span>
-        <span class="mood-toggle-btn__label">Ночь</span>
+        <span class="mood-toggle-btn__label">День</span>
       </button>
       <div class="header-cta-group">
         <button type="button" class="btn-ghost" data-open-atelier="calculator">Рассчитать бюджет</button>
@@ -93,12 +93,12 @@
       <a href="#contacts">Контакты</a>
     </nav>
     <div class="mobile-nav-drawer__actions">
-      <button type="button" class="mood-toggle-btn mood-toggle-btn--mobile" data-toggle-mood aria-label="Переключить режим День / Ночь" aria-pressed="false">
+      <button type="button" class="mood-toggle-btn mood-toggle-btn--mobile is-day" data-toggle-mood aria-label="Переключить режим День / Ночь" aria-pressed="true">
         <span class="mood-toggle-btn__icon" aria-hidden="true">
           <svg class="mood-icon mood-icon--moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           <svg class="mood-icon mood-icon--sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
         </span>
-        <span class="mood-toggle-btn__label">Режим: Ночь</span>
+        <span class="mood-toggle-btn__label">Режим: День</span>
       </button>
       <button type="button" class="btn-ghost" data-open-atelier="calculator">Рассчитать бюджет</button>
       <button type="button" class="btn-primary" data-open-atelier="brief">Начать проект</button>
@@ -115,13 +115,13 @@
         <img
           src="assets/renders/render_02.jpg"
           alt="Вечерний интерьер столовой дома Бетал и Наташа — студия CHAZI"
-          class="hero__img hero__img--evening is-active"
+          class="hero__img hero__img--evening"
           data-hero-scene="evening"
         >
         <img
           src="assets/renders/render_12.jpg"
           alt="Дневной интерьер гостиной Мачраил Афаунов — студия CHAZI"
-          class="hero__img hero__img--day"
+          class="hero__img hero__img--day is-active"
           data-hero-scene="day"
         >
         <div class="hero__scrim"></div>
@@ -660,7 +660,7 @@
 
     <div class="footer-bottom">
       <span>© 2026–2027 Студия частных интерьеров CHAZI (Дзамихова Чазибан Анатольевна)</span>
-      <span>Приватные 3D-туры клиентов защищены</span>
+      <span class="footer-version" data-site-version="v3.5">Версия сайта: v3.5 · F2 ★</span>
     </div>
   </footer>
 
